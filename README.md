@@ -22,6 +22,8 @@ The finished game sits at the top level, which is what GitHub Pages serves. Don'
 
 Tests, from `src/tests`: `offline.py` (cuts the network and plays each mode), `shotv.py bot` (drives the van on every level), `haul.py bot` (plays the fishing mode, going home after 4, 7 or 10 catches) and `haul.py unit` (spins, ramming, sinking).
 
+Gotchas: keep the iPhone status bar style at `black`, because `black-translucent` leaves a dead strip at the bottom. iPhones read that setting only when the icon is added, so changes to it need the icon deleted and added again. Other updates arrive on the second open.
+
 House rules: say "buoys", never "pots"; "boat damage", never "hull"; no killer whales. The shoreline and named peaks are real, with heights drawn at 0.7 scale. The street plan and shops are invented.
 
 ## Credits

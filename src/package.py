@@ -15,7 +15,7 @@ h=(S/'index.html').read_text()
 h=re.sub(r'<meta name="claude:search"[^>]*>\n','',h)
 face=''.join(f"@font-face{{font-family:'Saira Condensed';font-weight:{w};font-display:swap;src:url({v[f'fonts/saira-condensed-latin-{w}-normal.woff2']}) format('woff2')}}" for w in(500,600,700))
 head=f'''<meta name="description" content="A stormy night on Voldsfjorden: fish, captain the ferry, or deliver the catch through Volda.">
-<meta name="theme-color" content="#1c2b2d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Night Haul"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1c2b2d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Night Haul"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="manifest" href="{v['manifest.webmanifest']}"><link rel="apple-touch-icon" href="{v['icons/180.png']}"><link rel="icon" href="{v['icons/192.png']}">
 <style>{face}#menu #off{{font-size:15px;color:var(--dim);margin:0;position:absolute;right:calc(24px + env(safe-area-inset-right));bottom:calc(52px + env(safe-area-inset-bottom));text-align:right;max-width:9em}}</style>'''
 h,n=re.subn(r'<link rel="stylesheet" href="https://fonts[^>]*>',lambda m:head,h);assert n==1

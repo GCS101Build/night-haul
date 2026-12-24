@@ -8,7 +8,7 @@ let dpr=min(devicePixelRatio||1,1.75);
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(50,1,.3,6000);
 const bytes=s=>{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s);const b=atob(s),n=b.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=b.charCodeAt(i);return u};
 // some iPhones report a Home Screen app as shorter than the screen: draw the picture to the real edge
-let scrH=innerHeight;if(!window.realH)window.realH=()=>innerHeight;
+let scrH=innerHeight;const realH=()=>Math.round(document.documentElement.getBoundingClientRect().height)||innerHeight;
 let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
 
 /* ================= the fjord: heights and distance to shore ================= */
@@ -649,7 +649,7 @@ const cU={a:{value:null},b:{value:null},t:U.t,wet:{value:0},sp:{value:0},as:{val
  gl_FragColor.rgb+=(h(gl_FragCoord.xy+fract(t)*91.)-.5)*.02;}`,cU);
 function pass(m,rt){qm.material=m;R.setRenderTarget(rt);R.render(qs,fCam)}
 function post(){R.setRenderTarget(mainRT);R.render(scene,cam);R.autoClear=false;let p=mainRT;BL.forEach((b,i)=>{dU.a.value=p.texture;dU.e.value.set(1/p.width,1/p.height);dU.f.value=i?0:1;pass(dM,b);p=b});for(let i=BL.length-1;i>0;i--){uU.a.value=BL[i].texture;uU.e.value.set(1/BL[i].width,1/BL[i].height);pass(uM,BL[i-1])}cU.a.value=mainRT.texture;cU.b.value=BL[0].texture;pass(cM,null);R.autoClear=true}
-let aa=4;let sW=0,sH=0;function size(){const w=innerWidth,h=scrH=realH();window.fitH&&fitH();sW=innerWidth;sH=innerHeight;$('c').style.height=h+'px';R.setPixelRatio(dpr);R.setSize(w,h,false);cam.aspect=w/h;cU.as.value=w/h;cam.updateProjectionMatrix();PU.h.value=h*dpr;mainRT?.dispose();BL.forEach(b=>b.dispose());let W=w*dpr|0,H=h*dpr|0;const o={type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter};mainRT=new T.WebGLRenderTarget(W,H,{...o,samples:aa});BL=[];for(let i=0;i<6;i++){W=max(2,W>>1);H=max(2,H>>1);BL.push(new T.WebGLRenderTarget(W,H,{...o,depthBuffer:false}))}}
+let aa=4;let sW=0,sH=0;function size(){const w=innerWidth,h=scrH=realH();sW=innerWidth;sH=innerHeight;$('c').style.height=h+'px';R.setPixelRatio(dpr);R.setSize(w,h,false);cam.aspect=w/h;cU.as.value=w/h;cam.updateProjectionMatrix();PU.h.value=h*dpr;mainRT?.dispose();BL.forEach(b=>b.dispose());let W=w*dpr|0,H=h*dpr|0;const o={type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter};mainRT=new T.WebGLRenderTarget(W,H,{...o,samples:aa});BL=[];for(let i=0;i<6;i++){W=max(2,W>>1);H=max(2,H>>1);BL.push(new T.WebGLRenderTarget(W,H,{...o,depthBuffer:false}))}}
 addEventListener('resize',size);addEventListener('orientationchange',()=>setTimeout(size,250));for(const e of['gesturestart','dblclick'])addEventListener(e,q=>q.preventDefault(),{passive:false});setInterval(()=>{if(innerWidth!=sW||innerHeight!=sH)size()},400);size();
 let last=0,acc=0,fr=0,was=0,keep=0;
 function loop(n){if(window.__stop)return;requestAnimationFrame(loop);const d=(n-last)/1000;last=n;if(document.hidden||d<=0||paused)return;let dt=min(d,.05);if(slow>0){slow-=dt;dt*=.35}for(let k=0,m=dt>.02?3:2;k<m;k++)step(dt/m);draw(dt);
