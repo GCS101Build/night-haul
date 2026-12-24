@@ -1,5 +1,5 @@
 <style>
-#hud{--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top);position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 5px #000c}
+#hud{--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top);position:fixed;inset:0;overflow:hidden;pointer-events:none;text-shadow:0 1px 5px #000c}
 #hud::before{content:"";position:absolute;inset:0 0 auto;height:210px;background:linear-gradient(#040f13b3,transparent)}
 #comp{position:absolute;top:calc(10px + var(--st));left:50%;transform:translateX(-50%);width:min(460px,calc(100% - 124px));height:58px}
 .ic{position:absolute;top:calc(8px + var(--st));width:44px;height:44px;display:grid;place-items:center;pointer-events:auto;border-radius:50%;background:var(--glass)}

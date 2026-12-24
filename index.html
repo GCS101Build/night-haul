@@ -1,15 +1,15 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,minimum-scale=1,maximum-scale=1,user-scalable=no">
 <title>Night Haul</title>
 <meta name="description" content="A stormy night on Voldsfjorden: fish, captain the ferry, or deliver the catch through Volda.">
 <meta name="theme-color" content="#1c2b2d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Night Haul"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest?v=c24d28bab7"><link rel="apple-touch-icon" href="icons/180.png?v=e6efc9b708"><link rel="icon" href="icons/192.png?v=fcea7b7278">
-<style>@font-face{font-family:'Saira Condensed';font-weight:500;font-display:swap;src:url(fonts/saira-condensed-latin-500-normal.woff2?v=9458755c94) format('woff2')}@font-face{font-family:'Saira Condensed';font-weight:600;font-display:swap;src:url(fonts/saira-condensed-latin-600-normal.woff2?v=be8748fb35) format('woff2')}@font-face{font-family:'Saira Condensed';font-weight:700;font-display:swap;src:url(fonts/saira-condensed-latin-700-normal.woff2?v=0bebd662da) format('woff2')}#off{font-size:15px;color:var(--dim);margin:10px 0 0;min-height:21px}</style>
+<style>@font-face{font-family:'Saira Condensed';font-weight:500;font-display:swap;src:url(fonts/saira-condensed-latin-500-normal.woff2?v=9458755c94) format('woff2')}@font-face{font-family:'Saira Condensed';font-weight:600;font-display:swap;src:url(fonts/saira-condensed-latin-600-normal.woff2?v=be8748fb35) format('woff2')}@font-face{font-family:'Saira Condensed';font-weight:700;font-display:swap;src:url(fonts/saira-condensed-latin-700-normal.woff2?v=0bebd662da) format('woff2')}#menu #off{font-size:15px;color:var(--dim);margin:0;position:absolute;right:calc(24px + env(safe-area-inset-right));bottom:calc(52px + env(safe-area-inset-bottom));text-align:right;max-width:9em}</style>
 <style>
 :root{color-scheme:dark;--ink:#eef3ee;--dim:#c9d6d2;--lamp:#ffd28a;--red:#ff6a4d;--glass:#0b1a1cb8}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;width:100%;overflow:hidden;touch-action:manipulation}#poster{position:fixed;inset:0 0 -70px;background:url(poster.webp?v=6014b66aa5) 50%/cover;transition:opacity .5s;pointer-events:none}@media(min-aspect-ratio:1/1){#poster{display:none}}
 body{margin:0;background:#1c2b2d;color:var(--ink);font:500 17px/1.4 'Saira Condensed','Arial Narrow',sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:none}
 button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
@@ -17,10 +17,10 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display
 #hurt{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 140px 30px #c8280fcc}
 .hide{display:none!important}
 </style></head><body>
-<canvas id="c" aria-label="Stormy sea with a fishing trawler"></canvas><div id="hurt"></div>
+<canvas id="c" aria-label="Stormy sea with a fishing trawler"></canvas><div id="poster"></div><div id="hurt"></div>
 
 <style>
-#hud{--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top);position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 5px #000c}
+#hud{--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top);position:fixed;inset:0;overflow:hidden;pointer-events:none;text-shadow:0 1px 5px #000c}
 #hud::before{content:"";position:absolute;inset:0 0 auto;height:210px;background:linear-gradient(#040f13b3,transparent)}
 #comp{position:absolute;top:calc(10px + var(--st));left:50%;transform:translateX(-50%);width:min(460px,calc(100% - 124px));height:58px}
 .ic{position:absolute;top:calc(8px + var(--st));width:44px;height:44px;display:grid;place-items:center;pointer-events:auto;border-radius:50%;background:var(--glass)}
@@ -59,6 +59,11 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display
  <div class="pad" id="thr"><button id="bd" aria-label="Slow down"><svg viewBox="0 0 30 30"><path d="M5 11l10 11 10-11"/></svg></button><button id="bu" aria-label="Speed up"><svg viewBox="0 0 30 30"><path d="M5 19 15 8l10 11"/></svg></button></div>
 </div>
 
+<style>
+/* shorter phones, and phones held sideways: everything stays on one screen */
+@media(max-width:600px) and (max-height:760px){#menu h1{font-size:42px!important;padding-top:calc(76px + env(safe-area-inset-top))}#menu p#txt{font-size:16px!important;margin:6px 0 10px!important}#shop{margin:0 0 8px!important}#kr{width:auto!important}#shop{flex-wrap:nowrap!important}#up{gap:5px!important}#up button{min-height:50px!important}#go,#shr{min-height:48px!important}#lv button,#md button{padding:0 13px!important}}
+@media(max-height:480px){#menu{padding-top:12px!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}#menu h1{font-size:34px!important}#menu p#txt{font-size:15px!important;line-height:1.3!important;margin:4px 0 8px!important;max-width:36em!important}#lv,#md,#shop{margin:0 0 6px!important}#lv button,#md button{min-height:38px!important}#up button{min-height:46px!important}#go,#shr{min-height:44px!important}#off{display:none}#dn,#ln{top:12px!important}}
+</style>
 <button id="pausd" class="hide" data-en="Paused. Tap to carry on">Paused. Tap to carry on</button>
 <style>
 #dn{position:absolute;right:calc(134px + env(safe-area-inset-right));top:calc(16px + env(safe-area-inset-top));min-height:44px;padding:0 18px;border-radius:4px;background:#0b1a1ccc;font-weight:600}#ln{position:absolute;right:calc(20px + env(safe-area-inset-right));top:calc(16px + env(safe-area-inset-top));min-height:44px;padding:0 18px;border-radius:4px;background:#0b1a1ccc;font-weight:600}#shr{min-height:56px;padding:0 20px;font-weight:600;font-size:18px}
@@ -81,7 +86,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display
 <script src="lib/three.min.js?v=ccabb6c3b0"></script>
 <script src="terrain.js?v=a32dbf082e"></script>
 <script src="models.js?v=b1f329a9bf"></script>
-<script src="game.js?v=522edb0d39"></script>
+<script src="game.js?v=64fb82e93c"></script>
 <script>
 if('serviceWorker'in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{let n;try{n=localStorage.nightHaulNN=='1'}catch{}document.getElementById('off').textContent=n?'Klar til bruk utan nett':'Ready to play offline';navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}).catch(()=>{})});
 </script>

@@ -34,6 +34,16 @@ h=h.replace('<div id="lv"','<div id="md" role="group" aria-label="Mode"><button 
 h=h.replace('#lv{display:flex;','#lv,#md{display:flex;').replace('margin:0 0 16px}#lv button{','margin:0 0 10px}#lv button,#md button{').replace('#lv button[aria-pressed=true]{','#lv button[aria-pressed=true],#md button[aria-pressed=true]{')
 h=h.replace('#menu h1{','#shop{display:flex;align-items:center;gap:12px;margin:2px 0 14px;max-width:100%}#kr{font-size:20px;white-space:nowrap}#up{display:flex;gap:8px}#up button{display:grid;justify-items:start;min-height:58px;padding:5px 12px;border-radius:4px;background:#0b1a1ccc;font-size:15px;line-height:1.2}#up i{font-style:normal;font-size:10px;letter-spacing:1px;color:var(--lamp)}#up button:disabled{opacity:.6;cursor:default}@media(max-width:600px){#shop{flex-wrap:wrap;gap:6px}#kr{width:100%}#up button{padding:5px 9px}}@media(hover:none){#keys{display:none}}@media(max-width:700px){#menu{background:linear-gradient(transparent 12%,#061011a6 42%,#061011d9)!important}}#menu{overflow:auto;background:linear-gradient(90deg,#061011d9,#06101199 32%,transparent 62%)}#menu h1{margin-top:auto!important;')
 h=h.replace('<button id="ln">','<button id="dn">Sunset</button><button id="ln">').replace('#ln{position:absolute;','#dn{position:absolute;right:calc(134px + env(safe-area-inset-right));top:calc(16px + env(safe-area-inset-top));min-height:44px;padding:0 18px;border-radius:4px;background:#0b1a1ccc;font-weight:600}#ln{position:absolute;')
+q=lambda a,b:h.replace(a,b) if a in h else 1/0
+h=q('viewport-fit=cover">','viewport-fit=cover,minimum-scale=1,maximum-scale=1,user-scalable=no">')
+h=q('html,body{height:100%}','html,body{height:100%;width:100%;overflow:hidden;touch-action:manipulation}#poster{position:fixed;inset:0 0 -70px;background:url(poster.webp) 50%/cover;transition:opacity .5s;pointer-events:none}@media(min-aspect-ratio:1/1){#poster{display:none}}')
+h=q('<div id="hurt"></div>','<div id="poster"></div><div id="hurt"></div>')
+h=q('<button id="pausd"','''<style>
+/* shorter phones, and phones held sideways: everything stays on one screen */
+@media(max-width:600px) and (max-height:760px){#menu h1{font-size:42px!important;padding-top:calc(76px + env(safe-area-inset-top))}#menu p#txt{font-size:16px!important;margin:6px 0 10px!important}#shop{margin:0 0 8px!important}#kr{width:auto!important}#shop{flex-wrap:nowrap!important}#up{gap:5px!important}#up button{min-height:50px!important}#go,#shr{min-height:48px!important}#lv button,#md button{padding:0 13px!important}}
+@media(max-height:480px){#menu{padding-top:12px!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}#menu h1{font-size:34px!important}#menu p#txt{font-size:15px!important;line-height:1.3!important;margin:4px 0 8px!important;max-width:36em!important}#lv,#md,#shop{margin:0 0 6px!important}#lv button,#md button{min-height:38px!important}#up button{min-height:46px!important}#go,#shr{min-height:44px!important}#off{display:none}#dn,#ln{top:12px!important}}
+</style>
+<button id="pausd"''')
 open('site/index.html','w').write(h)
 P2
 node --check site/game.js

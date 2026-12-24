@@ -2,11 +2,11 @@
 import re,json,hashlib,shutil,pathlib
 R=pathlib.Path(__file__).resolve().parent.parent;S=R/'src/site'
 HV=lambda b:hashlib.sha1(b).hexdigest()[:10]
-DATA=['terrain.js','models.js','tnorm.jpg','tlight.jpg','town.jpg','rock.jpg','trees.png']
+DATA=['terrain.js','models.js','tnorm.webp','tlight.webp','town.webp','rock.webp','trees.webp','poster.webp']
 for f in DATA: shutil.copy(S/f,R/f)
 v={f:f'{f}?v={HV((R/f).read_bytes())}' for f in DATA+['lib/three.min.js']+[f'fonts/saira-condensed-latin-{w}-normal.woff2' for w in(500,600,700)]+[f'icons/{n}.png' for n in(180,192,512)]}
 g=(S/'game.js').read_text()
-for f in DATA[2:]:
+for f in DATA[2:-1]:
     assert f"'{f}'" in g,f;g=g.replace(f"'{f}'",f"'{v[f]}'")
 (R/'game.js').write_text(g);v['game.js']='game.js?v='+HV(g.encode())
 man={'name':'Night Haul','short_name':'Night Haul','id':'./','start_url':'./','scope':'./','display':'fullscreen','background_color':'#1c2b2d','theme_color':'#1c2b2d','icons':[{'src':v[f'icons/{n}.png'],'sizes':f'{n}x{n}','type':'image/png','purpose':p} for n in(192,512) for p in('any','maskable')]}
@@ -17,7 +17,7 @@ face=''.join(f"@font-face{{font-family:'Saira Condensed';font-weight:{w};font-di
 head=f'''<meta name="description" content="A stormy night on Voldsfjorden: fish, captain the ferry, or deliver the catch through Volda.">
 <meta name="theme-color" content="#1c2b2d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Night Haul"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="{v['manifest.webmanifest']}"><link rel="apple-touch-icon" href="{v['icons/180.png']}"><link rel="icon" href="{v['icons/192.png']}">
-<style>{face}#off{{font-size:15px;color:var(--dim);margin:10px 0 0;min-height:21px}}</style>'''
+<style>{face}#menu #off{{font-size:15px;color:var(--dim);margin:0;position:absolute;right:calc(24px + env(safe-area-inset-right));bottom:calc(52px + env(safe-area-inset-bottom));text-align:right;max-width:9em}}</style>'''
 h,n=re.subn(r'<link rel="stylesheet" href="https://fonts[^>]*>',lambda m:head,h);assert n==1
 h,n=re.subn(r'https://cdn\.jsdelivr\.net/npm/three@[^"]*',v['lib/three.min.js'],h);assert n==1
 for f in('terrain.js','models.js','game.js'):
@@ -28,7 +28,7 @@ h=h[:i]+'''<script>
 if('serviceWorker'in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{let n;try{n=localStorage.nightHaulNN=='1'}catch{}document.getElementById('off').textContent=n?'Klar til bruk utan nett':'Ready to play offline';navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}).catch(()=>{})});
 </script>
 '''+h[i:]
-assert 'https://' not in re.sub(r'http://www\.w3\.org\S*','',h),'something still loads from the internet'
+h=h.replace('poster.webp',v['poster.webp']);assert 'https://' not in re.sub(r'http://www\.w3\.org\S*','',h),'something still loads from the internet'
 (R/'index.html').write_text(h)
 files=['./?v='+HV(h.encode())]+sorted(v.values());ver=HV(json.dumps(files).encode())
 (R/'sw.js').write_text(f'''// built by src/package.py. Saves the whole game on the device; only files that changed are fetched again.

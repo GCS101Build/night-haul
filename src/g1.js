@@ -6,7 +6,9 @@ const R=new T.WebGLRenderer({canvas:$('c'),antialias:false,powerPreference:'high
 R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.25;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 let dpr=min(devicePixelRatio||1,1.75);
 const scene=new T.Scene(),cam=new T.PerspectiveCamera(50,1,.3,6000);
-const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const bytes=s=>{if(Uint8Array.fromBase64)return Uint8Array.fromBase64(s);const b=atob(s),n=b.length,u=new Uint8Array(n);for(let i=0;i<n;i++)u[i]=b.charCodeAt(i);return u};
+// some iPhones report a Home Screen app as shorter than the screen: draw the picture to the real edge
+let scrH=innerHeight;const realH=()=>{const h=innerHeight;if(!(navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches))return h;const a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height),s=innerHeight>innerWidth?a:b;return s>h&&s-h<130?s:h};
 let sd=7;const rnd=()=>(sd=(sd*16807)%2147483647)/2147483647;
 
 /* ================= the fjord: heights and distance to shore ================= */
