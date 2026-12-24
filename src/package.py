@@ -9,13 +9,13 @@ g=(S/'game.js').read_text()
 for f in DATA[2:]:
     assert f"'{f}'" in g,f;g=g.replace(f"'{f}'",f"'{v[f]}'")
 (R/'game.js').write_text(g);v['game.js']='game.js?v='+HV(g.encode())
-man={'name':'Night haul','short_name':'Night haul','id':'./','start_url':'./','scope':'./','display':'fullscreen','background_color':'#1c2b2d','theme_color':'#1c2b2d','icons':[{'src':v[f'icons/{n}.png'],'sizes':f'{n}x{n}','type':'image/png','purpose':p} for n in(192,512) for p in('any','maskable')]}
+man={'name':'Night Haul','short_name':'Night Haul','id':'./','start_url':'./','scope':'./','display':'fullscreen','background_color':'#1c2b2d','theme_color':'#1c2b2d','icons':[{'src':v[f'icons/{n}.png'],'sizes':f'{n}x{n}','type':'image/png','purpose':p} for n in(192,512) for p in('any','maskable')]}
 (R/'manifest.webmanifest').write_text(json.dumps(man,indent=1));v['manifest.webmanifest']='manifest.webmanifest?v='+HV(json.dumps(man).encode())
 h=(S/'index.html').read_text()
 h=re.sub(r'<meta name="claude:search"[^>]*>\n','',h)
 face=''.join(f"@font-face{{font-family:'Saira Condensed';font-weight:{w};font-display:swap;src:url({v[f'fonts/saira-condensed-latin-{w}-normal.woff2']}) format('woff2')}}" for w in(500,600,700))
 head=f'''<meta name="description" content="A stormy night on Voldsfjorden: fish, captain the ferry, or deliver the catch through Volda.">
-<meta name="theme-color" content="#1c2b2d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Night haul"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1c2b2d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Night Haul"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="{v['manifest.webmanifest']}"><link rel="apple-touch-icon" href="{v['icons/180.png']}"><link rel="icon" href="{v['icons/192.png']}">
 <style>{face}#off{{font-size:15px;color:var(--dim);margin:10px 0 0;min-height:21px}}</style>'''
 h,n=re.subn(r'<link rel="stylesheet" href="https://fonts[^>]*>',lambda m:head,h);assert n==1

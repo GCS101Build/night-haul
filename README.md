@@ -1,4 +1,4 @@
-# Night haul
+# Night Haul
 
 A 3D browser game on Voldsfjorden, Norway. Three modes: fishing in a storm, ferry captain, and a fish van in Volda town centre.
 
