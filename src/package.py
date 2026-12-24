@@ -9,7 +9,7 @@ g=(S/'game.js').read_text()
 for f in DATA[2:-1]:
     assert f"'{f}'" in g,f;g=g.replace(f"'{f}'",f"'{v[f]}'")
 (R/'game.js').write_text(g);v['game.js']='game.js?v='+HV(g.encode())
-man={'name':'Night Haul','short_name':'Night Haul','id':'./','start_url':'./','scope':'./','display':'fullscreen','background_color':'#1c2b2d','theme_color':'#1c2b2d','icons':[{'src':v[f'icons/{n}.png'],'sizes':f'{n}x{n}','type':'image/png','purpose':p} for n in(192,512) for p in('any','maskable')]}
+man={'name':'Night Haul','short_name':'Night Haul','id':'./','start_url':'./','scope':'./','display':'standalone','background_color':'#1c2b2d','theme_color':'#1c2b2d','icons':[{'src':v[f'icons/{n}.png'],'sizes':f'{n}x{n}','type':'image/png','purpose':p} for n in(192,512) for p in('any','maskable')]}
 (R/'manifest.webmanifest').write_text(json.dumps(man,indent=1));v['manifest.webmanifest']='manifest.webmanifest?v='+HV(json.dumps(man).encode())
 h=(S/'index.html').read_text()
 h=re.sub(r'<meta name="claude:search"[^>]*>\n','',h)

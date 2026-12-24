@@ -4,9 +4,14 @@
 <title>Night Haul</title>
 <meta name="description" content="A stormy night on Voldsfjorden: fish, captain the ferry, or deliver the catch through Volda.">
 <meta name="theme-color" content="#1c2b2d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Night Haul"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="manifest.webmanifest?v=c24d28bab7"><link rel="apple-touch-icon" href="icons/180.png?v=e6efc9b708"><link rel="icon" href="icons/192.png?v=fcea7b7278">
+<link rel="manifest" href="manifest.webmanifest?v=c9c13c7018"><link rel="apple-touch-icon" href="icons/180.png?v=e6efc9b708"><link rel="icon" href="icons/192.png?v=fcea7b7278">
 <style>@font-face{font-family:'Saira Condensed';font-weight:500;font-display:swap;src:url(fonts/saira-condensed-latin-500-normal.woff2?v=9458755c94) format('woff2')}@font-face{font-family:'Saira Condensed';font-weight:600;font-display:swap;src:url(fonts/saira-condensed-latin-600-normal.woff2?v=be8748fb35) format('woff2')}@font-face{font-family:'Saira Condensed';font-weight:700;font-display:swap;src:url(fonts/saira-condensed-latin-700-normal.woff2?v=0bebd662da) format('woff2')}#menu #off{font-size:15px;color:var(--dim);margin:0;position:absolute;right:calc(24px + env(safe-area-inset-right));bottom:calc(52px + env(safe-area-inset-bottom));text-align:right;max-width:9em}</style>
+<script>
+function realH(){var h=innerHeight,a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height),s=h>innerWidth?a:b;return (navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches)&&s>h&&s-h<130?s:h}
+function fitH(){document.documentElement.style.setProperty('--H',realH()+'px')}fitH();addEventListener('resize',fitH);
+</script>
 <style>
+html{height:var(--H,100%)!important}body{height:var(--H,100%)!important;position:relative}#c,#poster,#hurt,#hud,#menu,#pausd{position:absolute!important;height:var(--H,100%)!important;bottom:auto!important}
 :root{color-scheme:dark;--ink:#eef3ee;--dim:#c9d6d2;--lamp:#ffd28a;--red:#ff6a4d;--glass:#0b1a1cb8}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;width:100%;overflow:hidden;touch-action:manipulation}#poster{position:fixed;inset:0 0 -70px;background:url(poster.webp?v=6014b66aa5) 50%/cover;transition:opacity .5s;pointer-events:none}@media(min-aspect-ratio:1/1){#poster{display:none}}
@@ -86,7 +91,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display
 <script src="lib/three.min.js?v=ccabb6c3b0"></script>
 <script src="terrain.js?v=a32dbf082e"></script>
 <script src="models.js?v=b1f329a9bf"></script>
-<script src="game.js?v=64fb82e93c"></script>
+<script src="game.js?v=639559c870"></script>
 <script>
 if('serviceWorker'in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{let n;try{n=localStorage.nightHaulNN=='1'}catch{}document.getElementById('off').textContent=n?'Klar til bruk utan nett':'Ready to play offline';navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}).catch(()=>{})});
 </script>

@@ -44,6 +44,14 @@ h=q('<button id="pausd"','''<style>
 @media(max-height:480px){#menu{padding-top:12px!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}#menu h1{font-size:34px!important}#menu p#txt{font-size:15px!important;line-height:1.3!important;margin:4px 0 8px!important;max-width:36em!important}#lv,#md,#shop{margin:0 0 6px!important}#lv button,#md button{min-height:38px!important}#up button{min-height:46px!important}#go,#shr{min-height:44px!important}#off{display:none}#dn,#ln{top:12px!important}}
 </style>
 <button id="pausd"''')
+# iPhone Home Screen apps lay the page out one status bar too short and clip there, so the page is given the real height
+h=q('<style>\n:root','''<script>
+function realH(){var h=innerHeight,a=Math.max(screen.width,screen.height),b=Math.min(screen.width,screen.height),s=h>innerWidth?a:b;return (navigator.standalone||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches)&&s>h&&s-h<130?s:h}
+function fitH(){document.documentElement.style.setProperty('--H',realH()+'px')}fitH();addEventListener('resize',fitH);
+</script>
+<style>
+html{height:var(--H,100%)!important}body{height:var(--H,100%)!important;position:relative}#c,#poster,#hurt,#hud,#menu,#pausd{position:absolute!important;height:var(--H,100%)!important;bottom:auto!important}
+:root''')
 open('site/index.html','w').write(h)
 P2
 node --check site/game.js
