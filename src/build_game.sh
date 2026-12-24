@@ -1,5 +1,5 @@
 python3 - <<'P'
-s=open('g1.js').read()+open('g2.js').read().replace('/*G4*/',open('g4.js').read()).replace('/*G3*/',open('g3.js').read());s=s.replace('/*PLAN*/null',open('traffic5.json').read());open('site/game.js','w').write(s)
+s=open('g1.js').read()+open('g2.js').read().replace('/*G5*/',open('g5.js').read()).replace('/*G4*/',open('g4.js').read()).replace('/*G3*/',open('g3.js').read());s=s.replace('/*PLAN*/null',open('traffic5.json').read());open('site/game.js','w').write(s)
 h=open('index_v3.html').read()
 def q(a,b):
     global h;assert a in h,a;h=h.replace(a,b)

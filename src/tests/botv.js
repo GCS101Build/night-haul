@@ -8,5 +8,5 @@ for(let r=0;r<runs;r++){G.reset({t:55});G.S.on=true;const S=G.S,k=G.key;let log=
   k.l=e<-.07?1:0;k.r=e>.07?1:0;k.u=S.v<want?1:0;k.d=S.v>want+1.5?1:0;k.b=want>20&&S.boost>.3&&S.v>14?1:0;
   if(S.v<1&&k.u){S.stk=(S.stk||0)+1;if(S.stk>60){k.u=0;k.d=1;k.l=1-k.l;k.r=1-k.l;if(S.stk>120)S.stk=0}}
   G.step(1/60);T+=1/60;const m=document.getElementById('msg').textContent;if(m)log[m]=(log[m]||0)+1}
- for(const q in k)k[q]=0;o.push([S.cr,Math.round(S.time),Math.round(S.par),'left'+Math.round(S.left),'dmg'+Math.round(S.dmg),'lost'+S.lost,'near'+S.near,S.kr,Object.keys(log).map(m=>m.slice(0,26)).join('|')])}
+ for(const q in k)k[q]=0;o.push([S.cr,Math.round(S.time),Math.round(S.par),'left'+Math.round(S.left),'dmg'+Math.round(S.dmg),'lost'+S.lost,'near'+S.near,'beat'+S.beat,'stole'+S.stole,'ram'+S.ram,S.kr,Object.keys(log).map(m=>m.slice(0,26)).join('|')])}
 return JSON.stringify(o).replace(/\],\[/g,'],\n[')}

@@ -12,7 +12,7 @@ The finished game sits at the top level, which is what GitHub Pages serves. Don'
 
 | File | What it holds |
 |---|---|
-| `src/g1.js`, `g2.js`, `g3.js`, `g4.js` | Sky, sea and materials; the world and boat modes; the fish van; the fishing rules (hauls, spins, Kåre, events) |
+| `src/g1.js`, `g2.js`, `g3.js`, `g4.js`, `g5.js` | Sky, sea and materials; the world and boat modes; the fish van; the fishing rules (hauls, spins, Kåre, events); the ferry night (fares, events, Solveig's rival ferry) and Kåre's van |
 | `src/hud.html`, `index_v3.html`, `build_game.sh` | On-screen display, start menu and page |
 | `src/package.py` | Installable offline version: icons, file versions, service worker |
 | `src/terrain.py`, `fleet4.py`, `trees.py`, `rock.py` | Generate the land and streets, 3D models, trees and rock |
@@ -20,7 +20,7 @@ The finished game sits at the top level, which is what GitHub Pages serves. Don'
 
 `terrain.py` needs `gcc -O3 -march=native -shared -fPIC erode.c -o erode.so -lm` first. It writes to `src/site`, as does `fleet4.py`, which needs Blender's Python module (`pip install bpy`). Then run the build. If the opening view changes, run `poster.py` and build again: it retakes the picture shown while the game loads.
 
-Tests, from `src/tests`: `offline.py` (cuts the network and plays each mode), `pause.py` (pauses, restarts and leaves a run in each mode), `shotv.py bot` (drives the van on every level), `haul.py bot` (plays the fishing mode, going home after 4, 7 or 10 catches) and `haul.py unit` (spins, ramming, sinking).
+Tests, from `src/tests`: `offline.py` (cuts the network and plays each mode), `pause.py` (pauses, restarts and leaves a run in each mode), `shotv.py bot` (drives the van on every level), `ferry.py` (sails the ferry on every level, finishing after 4 or 8 crossings), `haul.py bot` (plays the fishing mode, going home after 4, 7 or 10 catches) and `haul.py unit` (spins, ramming, sinking).
 
 Gotchas: keep the iPhone status bar style at `black`, because `black-translucent` leaves a dead strip at the bottom. iPhones read that setting only when the icon is added, so changes to it need the icon deleted and added again. Other updates arrive on the second open.
 

@@ -39,6 +39,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display
 #bb{--f:0deg;width:74px;height:74px;padding:0;border-radius:50%;pointer-events:auto;font-size:17px;font-weight:700;display:grid;place-items:center;background:conic-gradient(var(--lamp) var(--f),#0b1a1cb8 0)}#bb span{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:#0b1a1c;pointer-events:none}#bb.on span{background:var(--lamp);color:#1c1608}
 #mk,#names div{position:absolute;left:0;top:0;text-align:center;will-change:transform}#mk{color:#ff8a66;font-weight:700;font-size:19px;display:grid;justify-items:center}#mk svg{width:20px;fill:#ff6a4d;order:2}#mk span{order:1;color:#fff;background:#b8321ce0;border-radius:4px;padding:0 7px;text-shadow:none}#names div{font-size:17px;font-weight:600;transition:opacity .4s;opacity:0}#names small{display:block;font-size:14px;color:var(--dim)}
 #pausd{position:fixed;inset:0;display:grid;place-items:center;background:#061011a8;font-size:34px;font-weight:700;width:100%}
+#fin{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(24px + var(--sb));pointer-events:auto;min-height:56px;padding:6px 18px;border-radius:4px;background:var(--lamp);color:#1c1608;text-shadow:none;font-size:18px;font-weight:700;line-height:1.2}#fin.hide{display:none}#fin b{display:block;font-size:16px;font-weight:600}
+@media(max-width:700px){#fin{left:calc(16px + var(--sl));transform:none;bottom:calc(112px + var(--sb))}}
 /* keyboard players don't need the touch buttons */
 @media(hover:hover) and (pointer:fine){.pad{display:none}#drv{bottom:calc(22px + var(--sb))}}
 /* touch: thumbs own the bottom, so the map moves up opposite the clock */
@@ -55,6 +57,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display
  <div class="stat"><b id="time">1:00</b><div id="pots" role="img"></div><div class="dm"><span id="dml" data-en="Boat damage">Boat damage</span><b id="hull">0%</b></div><div id="bar"><i></i></div><div id="crt" class="dm hide" style="margin-top:9px"><span data-en="Crates on board">Crates on board</span><b>8</b></div></div>
  <canvas id="map" aria-hidden="true"></canvas>
  <div id="names" aria-hidden="true"></div><div id="mk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22 3 7h18z"/></svg><span></span></div>
+ <button id="fin" class="hide"><span data-en="Finish for the night">Finish for the night</span><b></b></button>
  <div class="pad" id="steer"><button id="bl" aria-label="Steer to port"><svg viewBox="0 0 30 30"><path d="M19 5 8 15l11 10"/></svg></button><button id="br" aria-label="Steer to starboard"><svg viewBox="0 0 30 30"><path d="m11 5 11 10-11 10"/></svg></button></div>
  <div id="drv"><b id="spd">0 kn</b><button id="bb"><span data-en="Boost">Boost</span></button></div>
  <div class="pad" id="thr"><button id="bd" aria-label="Slow down"><svg viewBox="0 0 30 30"><path d="M5 11l10 11 10-11"/></svg></button><button id="bu" aria-label="Speed up"><svg viewBox="0 0 30 30"><path d="M5 19 15 8l10 11"/></svg></button></div>
@@ -88,7 +91,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display
 <script src="lib/three.min.js?v=ccabb6c3b0"></script>
 <script src="terrain.js?v=a32dbf082e"></script>
 <script src="models.js?v=b1f329a9bf"></script>
-<script src="game.js?v=d28cc6a2be"></script>
+<script src="game.js?v=1c91a56490"></script>
 <script>
 if('serviceWorker'in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{let n;try{n=localStorage.nightHaulNN=='1'}catch{}document.getElementById('off').textContent=n?'Klar til bruk utan nett':'Ready to play offline';navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}).catch(()=>{})});
 </script>

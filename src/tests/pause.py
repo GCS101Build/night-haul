@@ -10,9 +10,10 @@ try:
     for m in('fish','ferry','van'):
         g.evaluate(f"()=>document.querySelector('[data-m={m}]').click()");kr=g.inner_text('#kr');g.tap('#go');run(100)
         if m=='fish': g.evaluate("()=>{__g.S.hold=3;__g.S.val=640;__g.S.kr=300;__g.S.dmg=30}")
-        g.tap('#pz');assert vis('#pausd');print(m,'paused:',g.inner_text('#pn') or '(no warning)');g.screenshot(path=f'/tmp/p_{m}.png')
+        if m=='ferry': g.evaluate("()=>{__g.S.val=900}")
+        g.tap('#pz');assert vis('#pausd');assert m=='van' or g.inner_text('#pn');print(m,'paused:',g.inner_text('#pn') or '(no warning)');g.screenshot(path=f'/tmp/p_{m}.png')
         a=st();g.tap('#pr');assert not vis('#pausd') and st()==a,'carry on changed the run'
-        g.tap('#pz');g.tap('#pa');s=st();assert s[0] and s[1]==0 and s[2]==0 and s[4]==0 and vis('#hud') and not vis('#menu'),('restart',s)
+        g.tap('#pz');g.tap('#pa');s=st();assert s[0] and s[1]==0 and s[2]==0 and s[3]==0 and s[4]==0 and vis('#hud') and not vis('#menu'),('restart',s)
         run(60);g.tap('#pz');g.tap('#ph');s=st();assert not s[0] and vis('#menu') and not vis('#hud') and not vis('#pausd'),('home',s);assert g.inner_text('#ttl')=='Night Haul' and g.inner_text('#kr')==kr;print('  restart ok, home ok, button says',g.inner_text('#go'))
         g.tap('#go');run(40);assert st()[0];g.keyboard.press('Escape');assert vis('#pausd');g.tap('#ph')
     g.set_viewport_size({'width':874,'height':402});g.tap('#go');run(20);g.tap('#pz');time.sleep(.6);g.evaluate("()=>__g.draw(.02)");g.screenshot(path='/tmp/p_side.png')
