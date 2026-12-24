@@ -12,7 +12,7 @@ The finished game sits at the top level, which is what GitHub Pages serves. Don'
 
 | File | What it holds |
 |---|---|
-| `src/g1.js`, `g2.js`, `g3.js` | Sky, sea and materials; the world and boat modes; the fish van |
+| `src/g1.js`, `g2.js`, `g3.js`, `g4.js` | Sky, sea and materials; the world and boat modes; the fish van; the fishing rules (hauls, spins, Kåre, events) |
 | `src/hud.html`, `index_v3.html`, `build_game.sh` | On-screen display, start menu and page |
 | `src/package.py` | Installable offline version: icons, file versions, service worker |
 | `src/terrain.py`, `fleet4.py`, `trees.py`, `rock.py` | Generate the land and streets, 3D models, trees and rock |
@@ -20,7 +20,7 @@ The finished game sits at the top level, which is what GitHub Pages serves. Don'
 
 `terrain.py` needs `gcc -O3 -march=native -shared -fPIC erode.c -o erode.so -lm` first. It writes to `src/site`, as does `fleet4.py`, which needs Blender's Python module (`pip install bpy`). Then run the build.
 
-Tests, from `src/tests`: `offline.py` (cuts the network and plays each mode), `shotv.py bot` (drives the van on every level), `shot5f.py bot` (plays the fishing mode).
+Tests, from `src/tests`: `offline.py` (cuts the network and plays each mode), `shotv.py bot` (drives the van on every level), `haul.py bot` (plays the fishing mode, going home after 4, 7 or 10 catches) and `haul.py unit` (spins, ramming, sinking).
 
 House rules: say "buoys", never "pots"; "boat damage", never "hull"; no killer whales. The shoreline and named peaks are real, with heights drawn at 0.7 scale. The street plan and shops are invented.
 
