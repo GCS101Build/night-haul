@@ -49,6 +49,9 @@ h=q('<button id="pausd"','''<style>
 h=q('<style>\n:root','''<style>
 html{height:min(100vh,calc(100% + env(safe-area-inset-top)))!important;overflow:visible!important}body{height:100%;position:relative}#c,#poster,#hurt,#hud,#menu,#pausd{position:absolute!important;height:100%!important;bottom:auto!important}
 :root''')
+import re
+h,n=re.subn(r'<button id="pausd"[^>]*>.*?</button>','''<div id="pausd" class="hide" role="dialog" aria-modal="true" aria-labelledby="pt"><div><h2 id="pt" data-en="Paused">Paused</h2><p id="pn"></p><button id="pr" data-en="Carry on">Carry on</button><button id="pa" data-en="Start again">Start again</button><button id="ph" data-en="Back to home">Back to home</button></div></div>
+<style>#pausd{font-size:19px!important;font-weight:600!important;background:#061011c4!important}#pausd>div{display:grid;gap:12px;width:min(300px,82vw)}#pausd h2{font-size:52px;line-height:1;margin:0}#pausd p{margin:0 0 6px;font-weight:500;color:var(--dim)}#pausd p:empty{display:none}#pausd button{min-height:56px;border-radius:4px;background:#0f2325f0;font-size:20px;font-weight:700}#pausd #pr{background:var(--lamp);color:#1c1608}#pausd button:focus-visible{outline:3px solid #fff;outline-offset:3px}@media(max-height:480px){#pausd>div{grid-template-columns:repeat(3,1fr);width:min(620px,90vw)}#pausd h2,#pausd p{grid-column:1/-1}}</style>''',h);assert n==1
 open('site/index.html','w').write(h)
 P2
 node --check site/game.js

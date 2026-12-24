@@ -65,7 +65,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display
 @media(max-width:600px) and (max-height:760px){#menu h1{font-size:42px!important;padding-top:calc(76px + env(safe-area-inset-top))}#menu p#txt{font-size:16px!important;margin:6px 0 10px!important}#shop{margin:0 0 8px!important}#kr{width:auto!important}#shop{flex-wrap:nowrap!important}#up{gap:5px!important}#up button{min-height:50px!important}#go,#shr{min-height:48px!important}#lv button,#md button{padding:0 13px!important}}
 @media(max-height:480px){#menu{padding-top:12px!important;padding-bottom:calc(10px + env(safe-area-inset-bottom))!important}#menu h1{font-size:34px!important}#menu p#txt{font-size:15px!important;line-height:1.3!important;margin:4px 0 8px!important;max-width:36em!important}#lv,#md,#shop{margin:0 0 6px!important}#lv button,#md button{min-height:38px!important}#up button{min-height:46px!important}#go,#shr{min-height:44px!important}#off{display:none}#dn,#ln{top:12px!important}}
 </style>
-<button id="pausd" class="hide" data-en="Paused. Tap to carry on">Paused. Tap to carry on</button>
+<div id="pausd" class="hide" role="dialog" aria-modal="true" aria-labelledby="pt"><div><h2 id="pt" data-en="Paused">Paused</h2><p id="pn"></p><button id="pr" data-en="Carry on">Carry on</button><button id="pa" data-en="Start again">Start again</button><button id="ph" data-en="Back to home">Back to home</button></div></div>
+<style>#pausd{font-size:19px!important;font-weight:600!important;background:#061011c4!important}#pausd>div{display:grid;gap:12px;width:min(300px,82vw)}#pausd h2{font-size:52px;line-height:1;margin:0}#pausd p{margin:0 0 6px;font-weight:500;color:var(--dim)}#pausd p:empty{display:none}#pausd button{min-height:56px;border-radius:4px;background:#0f2325f0;font-size:20px;font-weight:700}#pausd #pr{background:var(--lamp);color:#1c1608}#pausd button:focus-visible{outline:3px solid #fff;outline-offset:3px}@media(max-height:480px){#pausd>div{grid-template-columns:repeat(3,1fr);width:min(620px,90vw)}#pausd h2,#pausd p{grid-column:1/-1}}</style>
 <style>
 #dn{position:absolute;right:calc(134px + env(safe-area-inset-right));top:calc(16px + env(safe-area-inset-top));min-height:44px;padding:0 18px;border-radius:4px;background:#0b1a1ccc;font-weight:600}#ln{position:absolute;right:calc(20px + env(safe-area-inset-right));top:calc(16px + env(safe-area-inset-top));min-height:44px;padding:0 18px;border-radius:4px;background:#0b1a1ccc;font-weight:600}#shr{min-height:56px;padding:0 20px;font-weight:600;font-size:18px}
 #menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:24px calc(24px + env(safe-area-inset-right)) calc(34px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));background:linear-gradient(transparent 45%,#061011d9)}
@@ -87,7 +88,7 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display
 <script src="lib/three.min.js?v=ccabb6c3b0"></script>
 <script src="terrain.js?v=a32dbf082e"></script>
 <script src="models.js?v=b1f329a9bf"></script>
-<script src="game.js?v=4b26761c21"></script>
+<script src="game.js?v=d28cc6a2be"></script>
 <script>
 if('serviceWorker'in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{let n;try{n=localStorage.nightHaulNN=='1'}catch{}document.getElementById('off').textContent=n?'Klar til bruk utan nett':'Ready to play offline';navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}).catch(()=>{})});
 </script>
