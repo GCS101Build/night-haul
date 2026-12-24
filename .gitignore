@@ -1,0 +1,7 @@
+src/site/
+__pycache__/
+*.so
+*.npy
+*.png~
+src/*.png
+src/tests/*.png

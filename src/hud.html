@@ -1,0 +1,39 @@
+<style>
+#hud{--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top);position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 5px #000c}
+#hud::before{content:"";position:absolute;inset:0 0 auto;height:210px;background:linear-gradient(#040f13b3,transparent)}
+#comp{position:absolute;top:calc(10px + var(--st));left:50%;transform:translateX(-50%);width:min(460px,calc(100% - 124px));height:58px}
+.ic{position:absolute;top:calc(8px + var(--st));width:44px;height:44px;display:grid;place-items:center;pointer-events:auto;border-radius:50%;background:var(--glass)}
+.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.ic.off .wv{display:none}.ic:not(.off) .mx{display:none}
+#snd{left:calc(14px + var(--sl))}#pz{right:calc(14px + var(--sr))}
+#msg{position:absolute;top:calc(74px + var(--st));left:0;right:0;padding:0 16px;text-align:center;font-size:22px;font-weight:600}#msg.bad{color:var(--red)}
+.stat{position:absolute;left:calc(18px + var(--sl));top:calc(66px + var(--st));min-width:148px}
+#time{display:block;font-size:46px;line-height:1;font-weight:700;transform-origin:0 50%;font-variant-numeric:tabular-nums}
+#pots{display:flex;gap:5px;margin:9px 0 12px}#pots i{width:14px;height:14px;border-radius:50%;border:2px solid #eef3eeb0}#pots i.y{background:#ff6a4d;border-color:#ff6a4d}
+.dm{display:flex;gap:12px;white-space:nowrap;justify-content:space-between;font-size:15px}.dm b{font-weight:700}#bar{height:6px;background:#0009;margin-top:3px;border-radius:3px;overflow:hidden}#bar i{display:block;height:100%;width:0}
+#map{position:absolute;left:calc(18px + var(--sl));bottom:calc(18px + var(--sb));width:164px;height:164px}
+.pad{position:absolute;bottom:calc(20px + var(--sb));display:flex;gap:10px;pointer-events:auto}.pad button{width:74px;height:74px;border-radius:50%;background:var(--glass);display:grid;place-items:center}.pad button.on{background:var(--ink);color:#10201f}.pad svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#steer{left:calc(16px + var(--sl))}#thr{right:calc(16px + var(--sr))}
+#drv{position:absolute;right:calc(16px + var(--sr));bottom:calc(106px + var(--sb));display:flex;align-items:center;gap:14px}#spd{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+#bb{--f:0deg;width:74px;height:74px;padding:0;border-radius:50%;pointer-events:auto;font-size:17px;font-weight:700;display:grid;place-items:center;background:conic-gradient(var(--lamp) var(--f),#0b1a1cb8 0)}#bb span{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:#0b1a1c;pointer-events:none}#bb.on span{background:var(--lamp);color:#1c1608}
+#mk,#names div{position:absolute;left:0;top:0;text-align:center;will-change:transform}#mk{color:#ff8a66;font-weight:700;font-size:19px;display:grid;justify-items:center}#mk svg{width:20px;fill:#ff6a4d;order:2}#mk span{order:1;color:#fff;background:#b8321ce0;border-radius:4px;padding:0 7px;text-shadow:none}#names div{font-size:17px;font-weight:600;transition:opacity .4s;opacity:0}#names small{display:block;font-size:14px;color:var(--dim)}
+#pausd{position:fixed;inset:0;display:grid;place-items:center;background:#061011a8;font-size:34px;font-weight:700;width:100%}
+/* keyboard players don't need the touch buttons */
+@media(hover:hover) and (pointer:fine){.pad{display:none}#drv{bottom:calc(22px + var(--sb))}}
+/* touch: thumbs own the bottom, so the map moves up opposite the clock */
+@media(max-width:560px){#msg{top:calc(236px + var(--st))!important;padding:0 20px}}
+@media(hover:none),(pointer:coarse){#map{left:auto;bottom:auto;right:calc(14px + var(--sr));top:calc(66px + var(--st));width:108px;height:108px}}
+@media(max-width:600px){#msg{top:calc(198px + var(--st));font-size:19px}.stat{left:calc(16px + var(--sl))}}
+@media(max-height:480px){#time{font-size:34px}#drv{right:calc(190px + var(--sr));bottom:calc(20px + var(--sb))}#map{width:92px;height:92px}}
+</style>
+<div id="hud" class="hide">
+ <canvas id="comp" aria-hidden="true"></canvas>
+ <button id="snd" class="ic"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="wv" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/><path class="mx" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+ <button id="pz" class="ic"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg></button>
+ <div id="msg" role="status"></div>
+ <div class="stat"><b id="time">1:00</b><div id="pots" role="img"></div><div class="dm"><span data-en="Boat damage">Boat damage</span><b id="hull">0%</b></div><div id="bar"><i></i></div><div id="crt" class="dm hide" style="margin-top:9px"><span data-en="Crates on board">Crates on board</span><b>8</b></div></div>
+ <canvas id="map" aria-hidden="true"></canvas>
+ <div id="names" aria-hidden="true"></div><div id="mk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22 3 7h18z"/></svg><span></span></div>
+ <div class="pad" id="steer"><button id="bl" aria-label="Steer to port"><svg viewBox="0 0 30 30"><path d="M19 5 8 15l11 10"/></svg></button><button id="br" aria-label="Steer to starboard"><svg viewBox="0 0 30 30"><path d="m11 5 11 10-11 10"/></svg></button></div>
+ <div id="drv"><b id="spd">0 kn</b><button id="bb"><span data-en="Boost">Boost</span></button></div>
+ <div class="pad" id="thr"><button id="bd" aria-label="Slow down"><svg viewBox="0 0 30 30"><path d="M5 11l10 11 10-11"/></svg></button><button id="bu" aria-label="Speed up"><svg viewBox="0 0 30 30"><path d="M5 19 15 8l10 11"/></svg></button></div>
+</div>

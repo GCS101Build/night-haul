@@ -1,1 +1,29 @@
-# night-haul
+# Night haul
+
+A 3D browser game on Voldsfjorden, Norway. Three modes: fishing in a storm, ferry captain, and a fish van in Volda town centre.
+
+Play: https://gcs101build.github.io/night-haul/
+
+On an iPhone, open that link in Safari, tap Share, then Add to Home Screen. Open it once from the icon with signal; when the menu says "Ready to play offline" it no longer needs a connection.
+
+## Working on it
+
+The finished game sits at the top level, which is what GitHub Pages serves. Don't edit it by hand: change the sources in `src/`, then run `bash src/build.sh`.
+
+| File | What it holds |
+|---|---|
+| `src/g1.js`, `g2.js`, `g3.js` | Sky, sea and materials; the world and boat modes; the fish van |
+| `src/hud.html`, `index_v3.html`, `build_game.sh` | On-screen display, start menu and page |
+| `src/package.py` | Installable offline version: icons, file versions, service worker |
+| `src/terrain.py`, `fleet4.py`, `trees.py`, `rock.py` | Generate the land and streets, 3D models, trees and rock |
+| `src/traffic5.py` | Plans buoy positions and boat traffic |
+
+`terrain.py` needs `gcc -O3 -march=native -shared -fPIC erode.c -o erode.so -lm` first. It writes to `src/site`, as does `fleet4.py`, which needs Blender's Python module (`pip install bpy`). Then run the build.
+
+Tests, from `src/tests`: `offline.py` (cuts the network and plays each mode), `shotv.py bot` (drives the van on every level), `shot5f.py bot` (plays the fishing mode).
+
+House rules: say "buoys", never "pots"; "boat damage", never "hull"; no killer whales. The shoreline and named peaks are real, with heights drawn at 0.7 scale. The street plan and shops are invented.
+
+## Credits
+
+[three.js](https://threejs.org) (MIT, `lib/three-LICENSE.txt`) and Saira Condensed (SIL Open Font Licence, `fonts/OFL.txt`).

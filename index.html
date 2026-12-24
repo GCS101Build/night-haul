@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Night haul</title>
+<meta name="description" content="A stormy night on Voldsfjorden: fish, captain the ferry, or deliver the catch through Volda.">
+<meta name="theme-color" content="#1c2b2d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Night haul"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest?v=9bbc4e28b5"><link rel="apple-touch-icon" href="icons/180.png?v=2d4b131791"><link rel="icon" href="icons/192.png?v=3d76700544">
+<style>@font-face{font-family:'Saira Condensed';font-weight:500;font-display:swap;src:url(fonts/saira-condensed-latin-500-normal.woff2?v=9458755c94) format('woff2')}@font-face{font-family:'Saira Condensed';font-weight:600;font-display:swap;src:url(fonts/saira-condensed-latin-600-normal.woff2?v=be8748fb35) format('woff2')}@font-face{font-family:'Saira Condensed';font-weight:700;font-display:swap;src:url(fonts/saira-condensed-latin-700-normal.woff2?v=0bebd662da) format('woff2')}#off{font-size:15px;color:var(--dim);margin:10px 0 0;min-height:21px}</style>
+<style>
+:root{color-scheme:dark;--ink:#eef3ee;--dim:#c9d6d2;--lamp:#ffd28a;--red:#ff6a4d;--glass:#0b1a1cb8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#1c2b2d;color:var(--ink);font:500 17px/1.4 'Saira Condensed','Arial Narrow',sans-serif;overflow:hidden;overscroll-behavior:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:none}
+button:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+canvas#c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 140px 30px #c8280fcc}
+.hide{display:none!important}
+</style></head><body>
+<canvas id="c" aria-label="Stormy sea with a fishing trawler"></canvas><div id="hurt"></div>
+
+<style>
+#hud{--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);--sb:env(safe-area-inset-bottom);--st:env(safe-area-inset-top);position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 5px #000c}
+#hud::before{content:"";position:absolute;inset:0 0 auto;height:210px;background:linear-gradient(#040f13b3,transparent)}
+#comp{position:absolute;top:calc(10px + var(--st));left:50%;transform:translateX(-50%);width:min(460px,calc(100% - 124px));height:58px}
+.ic{position:absolute;top:calc(8px + var(--st));width:44px;height:44px;display:grid;place-items:center;pointer-events:auto;border-radius:50%;background:var(--glass)}
+.ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.ic.off .wv{display:none}.ic:not(.off) .mx{display:none}
+#snd{left:calc(14px + var(--sl))}#pz{right:calc(14px + var(--sr))}
+#msg{position:absolute;top:calc(74px + var(--st));left:0;right:0;padding:0 16px;text-align:center;font-size:22px;font-weight:600}#msg.bad{color:var(--red)}
+.stat{position:absolute;left:calc(18px + var(--sl));top:calc(66px + var(--st));min-width:148px}
+#time{display:block;font-size:46px;line-height:1;font-weight:700;transform-origin:0 50%;font-variant-numeric:tabular-nums}
+#pots{display:flex;gap:5px;margin:9px 0 12px}#pots i{width:14px;height:14px;border-radius:50%;border:2px solid #eef3eeb0}#pots i.y{background:#ff6a4d;border-color:#ff6a4d}
+.dm{display:flex;gap:12px;white-space:nowrap;justify-content:space-between;font-size:15px}.dm b{font-weight:700}#bar{height:6px;background:#0009;margin-top:3px;border-radius:3px;overflow:hidden}#bar i{display:block;height:100%;width:0}
+#map{position:absolute;left:calc(18px + var(--sl));bottom:calc(18px + var(--sb));width:164px;height:164px}
+.pad{position:absolute;bottom:calc(20px + var(--sb));display:flex;gap:10px;pointer-events:auto}.pad button{width:74px;height:74px;border-radius:50%;background:var(--glass);display:grid;place-items:center}.pad button.on{background:var(--ink);color:#10201f}.pad svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#steer{left:calc(16px + var(--sl))}#thr{right:calc(16px + var(--sr))}
+#drv{position:absolute;right:calc(16px + var(--sr));bottom:calc(106px + var(--sb));display:flex;align-items:center;gap:14px}#spd{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums}
+#bb{--f:0deg;width:74px;height:74px;padding:0;border-radius:50%;pointer-events:auto;font-size:17px;font-weight:700;display:grid;place-items:center;background:conic-gradient(var(--lamp) var(--f),#0b1a1cb8 0)}#bb span{display:grid;place-items:center;width:62px;height:62px;border-radius:50%;background:#0b1a1c;pointer-events:none}#bb.on span{background:var(--lamp);color:#1c1608}
+#mk,#names div{position:absolute;left:0;top:0;text-align:center;will-change:transform}#mk{color:#ff8a66;font-weight:700;font-size:19px;display:grid;justify-items:center}#mk svg{width:20px;fill:#ff6a4d;order:2}#mk span{order:1;color:#fff;background:#b8321ce0;border-radius:4px;padding:0 7px;text-shadow:none}#names div{font-size:17px;font-weight:600;transition:opacity .4s;opacity:0}#names small{display:block;font-size:14px;color:var(--dim)}
+#pausd{position:fixed;inset:0;display:grid;place-items:center;background:#061011a8;font-size:34px;font-weight:700;width:100%}
+/* keyboard players don't need the touch buttons */
+@media(hover:hover) and (pointer:fine){.pad{display:none}#drv{bottom:calc(22px + var(--sb))}}
+/* touch: thumbs own the bottom, so the map moves up opposite the clock */
+@media(max-width:560px){#msg{top:calc(236px + var(--st))!important;padding:0 20px}}
+@media(hover:none),(pointer:coarse){#map{left:auto;bottom:auto;right:calc(14px + var(--sr));top:calc(66px + var(--st));width:108px;height:108px}}
+@media(max-width:600px){#msg{top:calc(198px + var(--st));font-size:19px}.stat{left:calc(16px + var(--sl))}}
+@media(max-height:480px){#time{font-size:34px}#drv{right:calc(190px + var(--sr));bottom:calc(20px + var(--sb))}#map{width:92px;height:92px}}
+</style>
+<div id="hud" class="hide">
+ <canvas id="comp" aria-hidden="true"></canvas>
+ <button id="snd" class="ic"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="wv" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/><path class="mx" d="m16 9.5 5 5m0-5-5 5"/></svg></button>
+ <button id="pz" class="ic"><svg viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13"/></svg></button>
+ <div id="msg" role="status"></div>
+ <div class="stat"><b id="time">1:00</b><div id="pots" role="img"></div><div class="dm"><span id="dml" data-en="Boat damage">Boat damage</span><b id="hull">0%</b></div><div id="bar"><i></i></div><div id="crt" class="dm hide" style="margin-top:9px"><span data-en="Crates on board">Crates on board</span><b>8</b></div></div>
+ <canvas id="map" aria-hidden="true"></canvas>
+ <div id="names" aria-hidden="true"></div><div id="mk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 22 3 7h18z"/></svg><span></span></div>
+ <div class="pad" id="steer"><button id="bl" aria-label="Steer to port"><svg viewBox="0 0 30 30"><path d="M19 5 8 15l11 10"/></svg></button><button id="br" aria-label="Steer to starboard"><svg viewBox="0 0 30 30"><path d="m11 5 11 10-11 10"/></svg></button></div>
+ <div id="drv"><b id="spd">0 kn</b><button id="bb"><span data-en="Boost">Boost</span></button></div>
+ <div class="pad" id="thr"><button id="bd" aria-label="Slow down"><svg viewBox="0 0 30 30"><path d="M5 11l10 11 10-11"/></svg></button><button id="bu" aria-label="Speed up"><svg viewBox="0 0 30 30"><path d="M5 19 15 8l10 11"/></svg></button></div>
+</div>
+
+<button id="pausd" class="hide" data-en="Paused. Tap to carry on">Paused. Tap to carry on</button>
+<style>
+#dn{position:absolute;right:calc(134px + env(safe-area-inset-right));top:calc(16px + env(safe-area-inset-top));min-height:44px;padding:0 18px;border-radius:4px;background:#0b1a1ccc;font-weight:600}#ln{position:absolute;right:calc(20px + env(safe-area-inset-right));top:calc(16px + env(safe-area-inset-top));min-height:44px;padding:0 18px;border-radius:4px;background:#0b1a1ccc;font-weight:600}#shr{min-height:56px;padding:0 20px;font-weight:600;font-size:18px}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:24px calc(24px + env(safe-area-inset-right)) calc(34px + env(safe-area-inset-bottom)) calc(24px + env(safe-area-inset-left));background:linear-gradient(transparent 45%,#061011d9)}
+#shop{display:flex;align-items:center;gap:12px;margin:2px 0 14px;max-width:100%}#kr{font-size:20px;white-space:nowrap}#up{display:flex;gap:8px}#up button{display:grid;justify-items:start;min-height:58px;padding:5px 12px;border-radius:4px;background:#0b1a1ccc;font-size:15px;line-height:1.2}#up i{font-style:normal;font-size:10px;letter-spacing:1px;color:var(--lamp)}#up button:disabled{opacity:.6;cursor:default}@media(max-width:600px){#shop{flex-wrap:wrap;gap:6px}#kr{width:100%}#up button{padding:5px 9px}}@media(hover:none){#keys{display:none}}@media(max-width:700px){#menu{background:linear-gradient(transparent 12%,#061011a6 42%,#061011d9)!important}}#menu{overflow:auto;background:linear-gradient(90deg,#061011d9,#06101199 32%,transparent 62%)}#menu h1{margin-top:auto!important;margin:0;font-size:clamp(52px,13vw,92px);line-height:.92;font-weight:700}
+#menu p{margin:12px 0 20px;max-width:25em;font-size:19px;text-shadow:0 1px 4px #000a}
+#go{background:var(--lamp);color:#1c1608;font-weight:700;font-size:22px;padding:0 30px;min-height:56px;border-radius:4px}
+#lv,#md{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}#lv button,#md button{min-height:44px;padding:0 18px;border-radius:4px;background:#0b1a1ccc;font-weight:600}#lv button[aria-pressed=true],#md button[aria-pressed=true]{background:var(--ink);color:#10201f}#best{padding-left:6px}
+#go:disabled{background:#6b6a5c}
+#keys{margin:14px 0 0!important;font-size:16px!important;color:var(--dim)}
+</style>
+<div id="menu"><button id="dn">Sunset</button><button id="ln">Nynorsk</button><h1 id="ttl">Night haul</h1>
+<p id="txt">Voldsfjorden, midnight. Collect eight buoys before the clock runs out. Hit them dead on at full speed for a clean grab, shave past boats for extra seconds, and take the big waves bow first.</p>
+<div id="md" role="group" aria-label="Mode"><button data-m="fish" data-en="Fishing">Fishing</button><button data-m="ferry" data-en="Ferry captain">Ferry captain</button><button data-m="van" data-en="Fish van">Fish van</button></div>
+<div id="lv" role="group" aria-label="Difficulty"><button data-l="steady" data-en="Steady">Steady</button><button data-l="storm" data-en="Storm">Storm</button><button data-l="savage" data-en="Savage">Savage</button><span id="best"></span></div>
+<div id="shop"><b id="kr">0 kr</b><div id="up"></div></div>
+<button id="go" disabled>Loading the boat</button><button id="shr" class="hide">Copy result</button>
+<p id="off" role="status"></p><p id="keys">Arrow keys or WASD to steer and set speed, Space to boost, P to pause. Drag to look around.</p></div>
+
+<script src="lib/three.min.js?v=ccabb6c3b0"></script>
+<script src="terrain.js?v=a32dbf082e"></script>
+<script src="models.js?v=b1f329a9bf"></script>
+<script src="game.js?v=8537d39be3"></script>
+<script>
+if('serviceWorker'in navigator)addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>{let n;try{n=localStorage.nightHaulNN=='1'}catch{}document.getElementById('off').textContent=n?'Klar til bruk utan nett':'Ready to play offline';navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}).catch(()=>{})});
+</script>
+</body></html>
