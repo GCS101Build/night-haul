@@ -9,7 +9,12 @@ def railrun(pts,h=.8,r=.02,mat=WHITE,rows=(.42,.8)):
             for k in rows: tube(prev+V((0,0,k)),p+V((0,0,k)),r*.85,mat,5)
         prev=p
 '''
-ids="CLAD,SLATE,TRIMW,STONE,SKIN,GREY,SNOW=12,13,14,15,16,17,18\n"
+ids="CLAD,SLATE,TRIMW,STONE,SKIN,GREY,SNOW=12,13,14,15,16,17,18\nICE=35\n"+"""
+def icicles(x,y0,y1,z,seed):
+    q=random.Random(seed);y=y0
+    while y<y1:
+        c=.5+.5*math.sin(y*1.9+seed*3.1);h=.05+(.06+.62*c**3)*q.random();r=.012+h*.055;tube((x,y,z+.03),(x+q.uniform(-.01,.01),y,z-h),r,ICE,4,.002);y+=.07+.22*q.random()
+"""
 def HOUSE(w,l,h1,rise,porch=0,dorm=0,rows=1,cols=3,piles=0,base=.7):
     return f'''
 AOD=3.5;SC=1000
@@ -29,7 +34,8 @@ for s in(1,-1):
     add([(0,-L/2-o,z+R+.06),(0,L/2+o,z+R+.06),(s*(W/2+o),L/2+o,z-o*sl+.06),(s*(W/2+o),-L/2-o,z-o*sl+.06),(0,-L/2-o,z+R+.06+t),(0,L/2+o,z+R+.06+t),(s*(W/2+o),L/2+o,z-o*sl+.06+t),(s*(W/2+o),-L/2-o,z-o*sl+.06+t)],[[4,5,6,7][::-s],[0,1,2,3][::s]],SLATE)
     for e in(1,-1): 
         p=V((0,e*(L/2+o),z+R+.1));q=V((s*(W/2+o),e*(L/2+o),z-o*sl+.1));tube(p,q,.13,TRIMW,4)
-    tube((s*(W/2+o),-L/2-o,z-o*sl+.08),(s*(W/2+o),L/2+o,z-o*sl+.08),.09,TRIMW,5)
+    tube((s*(W/2+o),-L/2-o,z-o*sl+.08),(s*(W/2+o),L/2+o,z-o*sl+.08),.09,TRIMW,5);tube((s*(W/2+o+.10),-L/2-o,z-o*sl+.05),(s*(W/2+o+.10),L/2+o,z-o*sl+.05),.075,GREY,7);icicles(s*(W/2+o+.12),-L/2-o+.1,L/2+o-.1,z-o*sl-.01,s*5+int(L))
+    for e in(1,-1): tube((s*(W/2+.07),e*(L/2-.2),z-.2),(s*(W/2+.07),e*(L/2-.2),b),.045,GREY,5)
     for e in(1,-1): box((s*W/2,e*L/2,b+H/2),(.2,.2,H),TRIMW,.02)
 def wn(c,ax,sg,w=1.0,h=1.25):
     x,y,zz=c;R_=(M.Rotation(sg*math.pi/2,4,'Y') if ax=='x' else M.Rotation(-sg*math.pi/2,4,'X'))
@@ -65,7 +71,7 @@ def xf(n0,m):
 def wn(c,ax,sg,w=1.0,h=1.25,bars=1):
     R_=(M.Rotation(sg*math.pi/2,4,'Y') if ax=='x' else M.Rotation(-sg*math.pi/2,4,'X'));D=(lambda a,b,z:(b,a,z)) if ax=='x' else (lambda a,b,z:(a,b,z))
     q=lambda a,b,n:V(c)+R_@V(D(a,b,n))
-    box(q(0,0,-.03),D(w,h,.05),GLASS,0,R_)
+    box(q(0,0,.0),D(w,h,.05),GLASS,0,R_)
     L=[(w/2+.05,0,.12,h+.2),(-w/2-.05,0,.12,h+.2),(0,h/2+.06,w+.34,.14),(0,-h/2-.06,w+.34,.12)]+([(0,0,.05,h),(0,h*.18,w,.05)] if bars==1 else [(0,0,.05,h)] if bars==2 else [])
     if LOW: L=L[:4]
     for a,b,d1,d2 in L: box(q(a,b,.05),D(d1,d2,.09),TRIMW,0,R_)
@@ -79,7 +85,7 @@ def roof(L,z,W,R,o=.5,oe=.45,snow=1,cut=None):
         for e in(1,-1):
             a=V((0,e*(L/2+oe),z+R+.02));b=V((s*x1,e*(L/2+oe),z-o*sl+.02));d=b-a;ang=math.atan2(d.z,d.x);box((a+b)/2,(d.length,.05,.24),TRIMW,0,M.Rotation(-ang,4,'Y'))
         if LOW: pass
-        else: tube((s*(x1+.05),-L/2-oe,z-o*sl+.04),(s*(x1+.05),L/2+oe,z-o*sl+.04),.075,GREY,7)
+        else: icicles(s*(x1+.07),-L/2-oe+.1,L/2+oe-.1,z-o*sl-.02,SEED+s*7+L);tube((s*(x1+.05),-L/2-oe,z-o*sl+.04),(s*(x1+.05),L/2+oe,z-o*sl+.04),.075,GREY,7)
         for e in(1,-1) if not LOW else (): tube((s*(W/2+.07),e*(L/2-.12),z-.25),(s*(W/2+.07),e*(L/2-.12),.4),.045,GREY,5)
         if snow:   # a thick, uneven blanket that has slid back from the eaves
             nx_,ny_=(3,5) if LOW else (9,18);vs=[];edge=[random.uniform(.80,.97) for _ in range(ny_+1)]

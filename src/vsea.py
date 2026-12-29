@@ -100,7 +100,7 @@ def boat():
     A=[hp(0,j/NS,-1) for j in range(NS+1)];B=[hp(0,j/NS,1) for j in range(NS+1)];add(A+B,[[j,NS+1+j,NS+2+j,j+1] for j in range(NS)],HULL);box((0,-7.72,1.6),(4.0,.10,.80),WHITE,.02);box((0,-7.77,2.06),(4.35,.30,.11),TRIM,.035)
     for s in(1,-1): box((s*1.2,-7.83,1.55),(.42,.03,.14),PLAST,.03)
     # deckhouse
-    H0,H1=rplan(1.66,.6,4.75,.28),rplan(1.62,.62,4.5,.28);shell(H0,H1,.95,3.46,WHITE);slab(rplan(1.86,.22,4.98,.24),3.44,3.56,TRIM,GREY)
+    H0,H1=rplan(1.66,.6,4.75,.28),rplan(1.62,.62,4.5,.28);shell(H0,H1,2.0,3.46,WHITE);shell(rplan(1.66,.6,3.0,.28),rplan(1.66,.6,3.0,.28),.95,2.0,WHITE);slab(rplan(1.86,.22,4.98,.24),3.44,3.56,TRIM,GREY)
     for sd in(1,-1):
         for y in(1.55,2.6,3.65): port((sd*1.648,y,2.62),.175,OX(sd))
         pipe([(sd*1.72,.85,2.02),(sd*1.72,4.2,2.06)],.02,CHROME,7);[tube((sd*1.64,y,2.04),(sd*1.72,y,2.04),.013,CHROME,5) for y in(.9,2,3.1,4.15)]
@@ -174,9 +174,8 @@ def boat():
     person(pose(lha=(-.30,.36,1.18),rha=(.12,.42,1.30),lel=(-.32,.10,1.12),rel=(.30,.18,1.14),head=(.02,.06,1.66)),O2,T_((-.62,-2.55,1.0))@Rz(.5),ORANGE)
     person(pose(head=(0,.30,1.56),neck=(0,.22,1.42),lsh=(-.19,.2,1.36),rsh=(.19,.2,1.36),lel=(-.25,.40,1.12),rel=(.25,.40,1.12),lha=(-.12,.55,.94),rha=(.12,.55,.94)),O,T_((-.45,-5.6,1.0))@Rz(1.45),OIL)
 def boatname(a,b):
-    f=lambda sd:(lambda u,v:on_hull(hp,4.9+(u if sd>0 else -u),1.70+v+(u if sd>0 else -u)*.15,sd,.03))
-    for sd in(1,-1): text(a,.40,f(sd))
-    text(b,.42,lambda u,v:(u,-7.835-.0,1.02+v));text('VOLDA',.22,lambda u,v:(u,-7.835,.70+v))
+    for sd in(1,-1): text(a,.44,lambda u,v:(sd*(1.432-.04*(.3+v)),2.95+(u if sd>0 else -u),3.88+v),NAVY)   # on the wheelhouse side
+    text(b,.42,lambda u,v:(u,-7.835,1.02+v));text('VOLDA',.22,lambda u,v:(u,-7.835,.70+v))
 # ---------------------------------------------------------------- car ferry
 def ferry():
     n,m=nn(60,14),nn(12,5);L=22;half=lambda y:6*(1-.34*(abs(y)/L)**4.2)
