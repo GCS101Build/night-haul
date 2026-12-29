@@ -17,7 +17,7 @@ U.tn.value=loadT('tnorm.webp');U.tl.value=loadT('tlight.webp');for(const[k,f]of[
 {const n=small?300:420,q=new T.PlaneGeometry(4080,4080,n,n);q.rotateX(-PI/2);const p=q.attributes.position,e=u=>.42*u+.58*u*u*u;
  for(let i=0;i<p.count;i++){const x=90+e(p.getX(i)/2040)*2040,z=-480+e(p.getZ(i)/2040)*2040;let y=ground(x,z);if(x>40&&z>-740&&z<-120&&land(x,z)<-1.5)y=min(y,-5);p.setXYZ(i,x,y,z)}
  const TM=d=>new T.ShaderMaterial({uniforms:U,defines:d,vertexShader:`varying vec3 w,vN;void main(){w=position;vN=normal;gl_Position=projectionMatrix*viewMatrix*vec4(position,1.);}`,
- fragmentShader:`varying vec3 w,vN;uniform float mir,van;uniform vec3 beamP,beamD;uniform sampler2D tn,tl,rok,twn;uniform vec3 cam;${GSKY}
+ fragmentShader:`varying vec3 w,vN;uniform float mir,van;uniform vec3 beamP,beamD;uniform sampler2D tn,tl,rok,twn,rds;uniform vec4 li[12];uniform vec3 lc[12];uniform vec3 cam;${GSKY}
  void main(){if(mir>.5&&w.y<.2)discard;
 #ifndef PATCH
 if(van>.5&&w.x>103.&&w.x<597.&&w.z>-727.&&w.z<-133.)discard;
@@ -40,15 +40,27 @@ N=normalize(mix(N,vN,.8));
   sn=max(sn,.8*smoothstep(.40,.62,n2.r*.62+n3.a*.42)*smoothstep(.80,.93,N.y)*smoothstep(1.6,4.,w.y));
   vec2 tq=vec2(w.x-${'0.'},w.z+912.)/1024.;vec3 W_=tq.x>0.&&tq.x<1.&&tq.y>0.&&tq.y<1.?texture2D(twn,tq).rgb:vec3(0.);
   c=mix(c,vec3(.10,.10,.105)*(.6+.8*n3.r),W_.g*.8);sn*=1.-.75*W_.g;
+float wetR=0.;
 #ifdef PATCH
-  {float e=texture2D(cl,w.xz*.31).r,e2=texture2D(cl,w.zx*.9+.3).g,rd=smoothstep(.42,.60,W_.r+(e-.5)*.22);sn=max(sn,smoothstep(.12,.34,n2.r*.35+e*.4+n3.a*.25)*smoothstep(.5,.7,N.y)*smoothstep(1.2,2.2,w.y));sn=max(sn,.95*smoothstep(.12,.4,W_.r));c=mix(c,vec3(.032,.035,.040)*(.6+.8*e2),rd);sn=mix(sn*.86,.42*smoothstep(.50,.72,e*.6+n3.r*.4),rd);}
+  float dc=texture2D(rds,(w.xz-vec2(100.,-730.))/vec2(500.,600.)).r*12.;
+  {float e=texture2D(cl,w.xz*.31).r,e2=texture2D(cl,w.zx*.9+.3).g,rd=smoothstep(.42,.60,W_.r+(e-.5)*.22);sn=max(sn,smoothstep(.12,.34,n2.r*.35+e*.4+n3.a*.25)*smoothstep(.5,.7,N.y)*smoothstep(1.2,2.2,w.y));sn=max(sn,.95*smoothstep(.12,.4,W_.r));c=mix(c,vec3(.032,.035,.040)*(.6+.8*e2),rd);float j=(e-.5)*.5,tk=smoothstep(.42,.16,abs(dc+j-.95))+smoothstep(.42,.16,abs(dc+j-2.6)),pd=smoothstep(.52,.66,n2.g*.5+n3.b*.3+e*.25);
+   // slush between the wheel tracks, packed snow by the edge, puddles and dark wet tarmac where tyres run
+   float slu=smoothstep(.49,.70,e*.5+n3.r*.35+e2*.2+.13*smoothstep(1.2,.0,dc)+.30*smoothstep(3.0,3.9,dc))*(1.-.93*clamp(tk,0.,1.))*(1.-.8*pd);
+   c=mix(c,c*.55,rd*max(clamp(tk,0.,1.),pd));sn=mix(sn*.93,.58*slu,rd);wetR=rd*(1.-.85*slu)*(.35+.65*max(clamp(tk,0.,1.),pd));
+   // ploughed banks: dirty where they meet the road, lumpy on top
+   float bk=smoothstep(3.7,4.7,dc)*smoothstep(8.5,6.2,dc)*(1.-rd);N=normalize(N+bk*(vec3(n3.g,0.,n3.a)-.45)*1.1+bk*(vec3(e,0.,e2)-.5)*.8);c=mix(c,vec3(.10,.095,.09),bk*.6);sn=mix(sn,mix(.55,1.,smoothstep(4.4,5.6,dc+(e-.5)*1.6)),bk);
+   N=normalize(mix(N,vec3(vN.x,1.,vN.z),wetR*.75));}
 #else
   c=mix(c,mix(vec3(.035,.037,.04),vec3(.30,.33,.37),smoothstep(.45,.6,n3.r*.7+n2.g*.3)*.7),W_.r);sn*=1.-W_.r;
 #endif
 c=mix(c,vec3(.6,.67,.76)*(.78+.2*n2.r+.12*n3.g),sn);
   float d1=max(0.,dot(N,normalize(vec3(-.8,.40,.38))))*B.g,d2=max(0.,dot(N,normalize(vec3(-.48,.25,-.84))));
-  vec3 li=mix(vec3(.62,.75,.9)*1.25,vec3(3.5,1.42,.62),dy)*d1+(1.-dy)*vec3(.3,.34,.33)*d2*.35+mix(vec3(.085,.12,.16),vec3(.26,.30,.46),dy)*(.35+.75*sl)*B.r+(1.-dy)*vec3(.02,.10,.05)*sl*B.r*.7+flash*vec3(.75,.88,1.15)*(.12+1.6*pow(max(0.,dot(N,normalize(bd+vec3(0.,.35,0.)))),1.5))*B.r;
-  vec3 alb=c;c=c*li+c*vec3(1.,.55,.22)*(A.b*4.5+W_.b*5.)*(van>.5?.3:1.)+vec3(1.,.55,.22)*A.b*.02;if(van>.5){vec3 h=w-beamP;float hd=length(h);h/=hd;c+=alb*vec3(1.,.84,.56)*smoothstep(.78,.985,dot(h,beamD))*34./(12.+hd*hd*.10)*smoothstep(0.,2.,hd);}
+  vec3 lgt=mix(vec3(.62,.75,.9)*1.25,vec3(3.5,1.42,.62),dy)*d1+(1.-dy)*vec3(.3,.34,.33)*d2*.35+mix(vec3(.085,.12,.16),vec3(.26,.30,.46),dy)*(.35+.75*sl)*B.r+(1.-dy)*vec3(.02,.10,.05)*sl*B.r*.7+flash*vec3(.75,.88,1.15)*(.12+1.6*pow(max(0.,dot(N,normalize(bd+vec3(0.,.35,0.)))),1.5))*B.r;
+  vec3 alb=c;c=c*lgt+c*vec3(1.,.55,.22)*(A.b*4.5+W_.b*5.)*(van>.5?.3:1.)+vec3(1.,.55,.22)*A.b*.02;if(van>.5){vec3 h=w-beamP;float hd=length(h);h/=hd;c+=alb*vec3(1.,.84,.56)*smoothstep(.78,.985,dot(h,beamD))*34./(12.+hd*hd*.10)*smoothstep(0.,2.,hd);}
+#ifdef PATCH
+  if(wetR>.02&&van>.5){vec3 V=normalize(w-cam),M=normalize(N+(vec3(n3.g,0.,n3.a)-.45)*.07),r=reflect(V,M);r.y=abs(r.y);float fr=.03+.75*pow(1.-max(0.,dot(-V,M)),4.);c+=wetR*fr*fogc(normalize(vec3(r.x,max(r.y,.12),r.z)))*1.1;
+   for(int i=0;i<12;i++){vec3 L=li[i].xyz-w;float d=length(L);vec3 h=normalize(L/d-V);h=normalize(vec3(h.x*.55,h.y,h.z*.55));c+=wetR*lc[i]*li[i].w*pow(max(0.,dot(h,normalize(mix(M,vec3(0.,1.,0.),.5)))),420.)*(1.6*smoothstep(75.,20.,d));}}
+#endif
   c=atm(c,w,cam);
   // torn cloud drifting across the faces
   vec3 v=normalize(w-cam);float ck=smoothstep(.5,.72,texture2D(cl,vec2((w.x-w.z)*.0009+t*.0017,w.y*.0031)).r*.7+texture2D(cl,vec2((w.x-w.z)*.0031-t*.003,w.y*.009)).r*.32)*smoothstep(95.,170.,w.y)*smoothstep(430.,240.,w.y)*smoothstep(250.,600.,ds);
@@ -101,12 +113,12 @@ const westX=z=>{let x=z<-500?-900:0;while(land(x,z)<0&&x>-1900)x-=3;return x},VS
 /* ================= Volda waterfront: quay wall, road, ferry landing, marina ================= */
 {const ex=z=>{let x=50;while(land(x,z)<0&&x<900)x+=1;return x},Zs=[],Xs=[];for(let z=-732;z<=-128;z+=6){Zs.push(z);Xs.push(ex(z))}
  const X=Xs.map((_,i)=>{let a=0,n=0;for(let k=-3;k<=3;k++)if(Xs[i+k]!=null){a+=Xs[i+k];n++}return a/n-5}),at=z=>{const u=clamp((z+732)/6,0,X.length-1.01),i=u|0;return mix(X[i],X[i+1],u-i)};
- const P=[],C=[],A=[],quad=(a,b,c,d,id,k)=>{for(const p of[a,b,c,a,c,d]){P.push(...p);C.push(k,k,k*1.02);A.push(1,id)}},top=2.15;
+ const P=[],C=[],A=[],quad=(a,b,c,d,id,k)=>{[a,b,c,a,c,d].forEach((p,i)=>{P.push(...p);C.push(k,k,k*1.02);A.push(id==34&&(i<2||i==3)?0:1,id)})},top=2.15;
  for(let i=0;i<Zs.length-1;i++){const z=Zs[i],w=Zs[i+1],a=X[i],b=X[i+1],g=(x,q)=>max(top+.05,ground(x,q)+.12);
   quad([a,-4,z],[b,-4,w],[b,top,w],[a,top,z],12,1);                                   // stone face
   quad([a-.25,top,z],[b-.25,top,w],[b-.25,top+.32,w],[a-.25,top+.32,z],15,.3);quad([a-.25,top+.32,z],[b-.25,top+.32,w],[b+.6,top+.32,w],[a+.6,top+.32,z],15,.34);quad([a+.6,top+.32,z],[b+.6,top+.32,w],[b+.6,top,w],[a+.6,top,z],15,.3); // coping
   quad([a+.6,top,z],[b+.6,top,w],[b+3.4,top+.03,w],[a+3.4,top+.03,z],15,.24);          // pavement
-  quad([a+3.4,top+.03,z],[b+3.4,top+.03,w],[b+10,g(b+10,w),w],[a+10,g(a+10,z),z],15,.075); // road
+  quad([a+3.4,top+.03,z],[b+3.4,top+.03,w],[b+10,g(b+10,w),w],[a+10,g(a+10,z),z],34,.075); // road; the first number runs 0 to 1 across it, for the wheel tracks
   quad([a+10,g(a+10,z),z],[b+10,g(b+10,w),w],[b+13,ground(b+13,w)-.2,w],[a+13,ground(a+13,z)-.2,z],15,.2)}
  const bx=(x0,x1,y0,y1,z0,z1,id,k)=>{const v=(i,j,l)=>[i?x1:x0,j?y1:y0,l?z1:z0];quad(v(0,0,0),v(0,0,1),v(0,1,1),v(0,1,0),id,k);quad(v(1,0,1),v(1,0,0),v(1,1,0),v(1,1,1),id,k);quad(v(0,1,0),v(0,1,1),v(1,1,1),v(1,1,0),id,k);quad(v(0,0,0),v(0,1,0),v(1,1,0),v(1,0,0),id,k);quad(v(0,0,1),v(1,0,1),v(1,1,1),v(0,1,1),id,k)};
  // timber fenders and bollards
@@ -373,6 +385,7 @@ function draw(dt){const t=S.t;U.t.value=t;U.wa.value.set(...WA);{const vis={stea
  U.boatInv.value.copy(M).invert();U.lampA.value.set(0,7,2).applyMatrix4(M);U.lampB.value.set(0,8.5,-.5).applyMatrix4(M);U.beamP.value.set(0,5.9,-5).applyMatrix4(M);U.beamD.value.set(0,-.17,-1).normalize().transformDirection(M);if(S.vm)drawV(dt,t);sea.position.set(S.x,0,S.z);
  HL.draw(t);FE.draw(t);const LI=[];buoys.forEach((b,i)=>{const[x,z]=POTS[i],on=!S.fm&&!S.vm&&!S.got.includes(i);b.visible=on;const y=seaY(x,z,t),k=(t*.7+i*.31)%1<.45?1:.22;b.position.set(x,y,z);b.rotation.set((seaY(x,z+1.5,t)-y)*.45,0,-(seaY(x+1.5,z,t)-y)*.45);const d=hypot(x-cam.position.x,z-cam.position.z);b.g.scale.setScalar(4+d*.045);b.g.material.opacity=k*clamp(1.25-d/1200,.3,1);b.l.material.emissiveIntensity=k*6;if(on)LI.push([d,x,y+2.75,z,k,1,.22,.12])});
  for(const o of FL)if(!o.off){const d=hypot(o.x-cam.position.x,o.z-cam.position.z);o.hi.visible=d<(o.L>20?130:62);o.lo.visible=!o.hi.visible;if(d<500)for(let j=0;j<(o.L>20?2:1);j++){v0.set(...o.li[j]).applyMatrix4(o.g.matrixWorld);LI.push([v0.distanceTo(cam.position),v0.x,v0.y,v0.z,o.pw,1,.7,.4])}}
+ if(S.vm)for(const q of LAND.village.lamps){const d=hypot(q[0]-cam.position.x,q[2]-cam.position.z);if(d<110)LI.push([d,q[0],max(.5,q[1])+6,q[2],1,1,.62,.28])}
  LI.sort((a,b)=>a[0]-b[0]);for(let i=0;i<12;i++){const l=LI[i];if(l){U.li.value[i].set(l[1],l[2],l[3],l[4]);U.lc.value[i].set(l[5],l[6],l[7])}else U.li.value[i].w=0}
  {const a=t*.55;lampG.rotation.y=-a;U.lhD.value.set(sin(a),-cos(a));const x=cam.position.x-LH.x,z=cam.position.z-LH.z,d=hypot(x,z),al=abs(x*sin(a)-z*cos(a))/d;lg.scale.setScalar(12+d*.04+70*max(0,(al-.985)/.015))}
  CT.forEach((c,i)=>{if(c.sink>0)c.sink+=dt;c.x+=c.vx*dt;c.z+=c.vz*dt;c.vx*=1-dt;c.vz*=1-dt;const y=seaY(c.x,c.z,t,6);O3.position.set(c.x,y-.1-max(0,c.sink-1.5)*.9+(c.sink>0?sin(min(c.sink,1)*PI)*1.6:0),c.z);O3.rotation.set((seaY(c.x,c.z+3,t,6)-y)*-.25+.1+c.sink*.5,c.r+t*.03,.16*sin(t*.8+i)+c.sink*.3);O3.scale.setScalar(c.off||c.sink>7?.0001:1);O3.updateMatrix();ctM.setMatrixAt(i,O3.matrix)});ctM.instanceMatrix.needsUpdate=true;

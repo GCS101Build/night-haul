@@ -30,7 +30,7 @@ const RG={f:-9e9,a:0,w:21,on:0};   // the rogue wave: one travelling wall of wat
 function seaY(x,z,t,n=8){const s=shoal(x,z);let u=x,v=z,d;for(let i=0;i<3;i++){d=disp(u,v,t,n);u=x-d[0]*s;v=z-d[2]*s}const q=(z-RG.f)/RG.w;return(d[1]+(q*q<9?RG.a*exp(-q*q):0))*s}
 const glW=f=>WV.map(w=>`${f}(vec2(${w.x.toFixed(5)},${w.z.toFixed(5)}),${w.k.toFixed(6)},${w.A.toFixed(4)}*wa.${w.s?'y':'x'},${w.w.toFixed(5)});`).join('');
 
-const V3=T.Vector3,U={t:{value:0},dy:{value:0},gd:{value:new V3(-.482,0,-.876)},rtx:{value:null},rvp:{value:new T.Matrix4()},rk:{value:1},mir:{value:0},fg:{value:0},flash:{value:0},bd:{value:new V3(0,.3,-1)},bp:{value:new V3()},cam:{value:new V3()},wa:{value:new V3(1,1,.8)},rg:{value:new V3(-9e6,0,21)},boatInv:{value:new T.Matrix4()},lampA:{value:new V3()},lampB:{value:new V3()},
+const V3=T.Vector3,U={rds:{value:null},t:{value:0},dy:{value:0},gd:{value:new V3(-.482,0,-.876)},rtx:{value:null},rvp:{value:new T.Matrix4()},rk:{value:1},mir:{value:0},fg:{value:0},flash:{value:0},bd:{value:new V3(0,.3,-1)},bp:{value:new V3()},cam:{value:new V3()},wa:{value:new V3(1,1,.8)},rg:{value:new V3(-9e6,0,21)},boatInv:{value:new T.Matrix4()},lampA:{value:new V3()},lampB:{value:new V3()},
  beamP:{value:new V3()},beamD:{value:new V3()},foam:{value:null},foamC:{value:new T.Vector2()},det:{value:null},cl:{value:null},sdf:{value:null},tn:{value:null},van:{value:0},tl:{value:null},rok:{value:null},twn:{value:null},atl:{value:null},
  li:{value:Array.from({length:12},()=>new T.Vector4())},lc:{value:Array.from({length:12},()=>new V3(1,.22,.12))},lhP:{value:new V3()},lhD:{value:new T.Vector2(1,0)}};
 const FS=190;
@@ -212,19 +212,21 @@ float hs(vec2 p){return fract(sin(dot(p,vec2(12.989,78.233)))*43758.545);}
    if(id==12.&&vs<0.){vec2 bq=vec2((abs(on.x)>.5?op.z:op.x)*1.1+floor(op.y*1.7)*.5,op.y*1.7);k=vic*(.55+.55*hs(floor(bq)))*(.8+.3*n2);vec2 e=abs(fract(bq)-.5);k*=1.-.45*smoothstep(.43,.49,max(e.x*.97,e.y))*dt_;bmp=.03*smoothstep(.49,.42,max(e.x,e.y))*dt_;}
    else if(id==12.){k=vic*(.72+.4*n2);float g=fract(op.y*5.2);bmp=.018*g*dt_;k*=1.-.45*smoothstep(.12,.0,g)*dt_;k*=mix(.62,1.,smoothstep(.0,1.6,op.y+n1));}
    if(id==13.){float r=op.y*4.6;float c=hs(floor(vec2(op.z*2.6+floor(r)*.5,r))+vq);k=vec3(.05,.055,.062)*(.6+.8*c);float g=fract(r);k*=.6+.4*smoothstep(0.,.15,g);bmp=.02*g*dt_;float sn=smoothstep(.5,.62,T1.r*.7+n2*.4+vs*.1);k=mix(k,vec3(.5,.55,.6)*(.8+.3*n2),sn);if(sn>.5)bmp=.02*n2;}
-   if(id==15.){k*=.55+.9*T2.a;bmp=.02*T2.b;}
+   if(id==15.){k*=.55+.9*T2.a;bmp=.006*T2.b;}
+   if(id==34.){float x=abs(a-.5)*6.6+(n2-.5)*.4,tk=max(smoothstep(.5,.15,abs(x-.95)),smoothstep(.5,.15,abs(x-2.5))),gr=texture2D(cl,op.xz*2.9).g,sl=smoothstep(.50,.68,n1*.35+n2*.45+gr*.2+.22*smoothstep(2.6,3.3,x))*(1.-.95*tk);
+     k=mix(vec3(.040,.043,.048)*(.55+.9*gr)*(1.-.45*tk),vec3(.33,.36,.41)*(.7+.5*gr),sl*.75);bmp=(.003*gr+.02*sl)*dt_;mud=sl;}
    if(id==14.||id==17.||id==1.)k*=.8+.3*n2;
    if(id==18.){k*=.9+.16*n2;bmp=.02*n2*dt_;}
    if(id==10.){k*=.35+1.3*T2.a;bmp=.03*texture2D(cl,op.xz*2.3).b;}
    if(id<2.||id==9.||id==17.||id==33.||id==14.&&ls>0.){float ru=smoothstep(.62,.84,n1*.42+dr*.42+(1.-a)*.2)*rust*.8;ru=max(ru,dmg*smoothstep(.62-.25*dmg,.7,T1.g*.6+n2*.5));k=mix(k,vec3(.16,.055,.02)*(.45+n2),ru*.8);k=mix(k,vec3(.012),dmg*smoothstep(.55,.75,T1.r*.7+T1.g*.45)*.85);}
    else if(id==3.||id==8.)k*=.55+.9*n2;
-   if(id<5.||id>6.)k*=mix(.18,1.,a);if(veh>0.){float pt=id<2.||id==7.||id==9.||id==14.||id==17.||id==33.?1.:0.;k=mix(k,mix(vec3(.13,.06,.035),vec3(.30,.31,.31),step(.5,T1.a)),wear*pt*min(1.,rust*1.6));
+   if(id<5.||id>6.&&id!=34.)k*=mix(.18,1.,a);if(veh>0.){float pt=id<2.||id==7.||id==9.||id==14.||id==17.||id==33.?1.:0.;k=mix(k,mix(vec3(.13,.06,.035),vec3(.30,.31,.31),step(.5,T1.a)),wear*pt*min(1.,rust*1.6));
      k*=mix(1.,.55+.45*smoothstep(.0,.55,a),pt);  // grime settles in the corners
      if(veh>1.5&&(pt>0.||id==26.||id==22.||id==20.)){mud=clamp((1.-smoothstep(.15,1.0,op.y-(n1-.5)*.8-(dr-.5)*.5))*(.75+.6*n2)+.12*n1,0.,.9);k=mix(k,vec3(.105,.092,.08)*(.7+.6*n2),mud);wet=0.;}
      else if(pt>0.){float s=smoothstep(.55,.85,dr*.75+n1*.25)*abs(on.y-1.)*.35;k=mix(k,vec3(.42,.43,.42),s*.45);}}
    wet=n1;diffuseColor.rgb=k;`)
   .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-   roughnessFactor=id==19.?.1:id==26.?.34+.25*wet:id==21.||id==27.||id==29.?.86:id==22.?.52:id==23.?.36:id==24.||id==25.||id==28.?.2:id==30.?.7:id==32.?mix(.18,.6,smoothstep(.35,.6,wet)):veh>1.5&&(id==1.||id==7.)?.12+.22*smoothstep(.45,.7,wet)+.5*smoothstep(.3,.9,mud):id==18.?.75:id==11.||id==15.?.62:id==12.?.7:id==13.?.42:id==10.||id==4.?.8:id==5.?.08:id==2.?mix(.12,.5,smoothstep(.4,.6,wet)):mix(.16,.6,smoothstep(.35,.62,wet));`)
+   roughnessFactor=id==34.?.16+.6*mud+.2*smoothstep(.5,.3,wet):id==19.?.1:id==26.?.34+.25*wet:id==21.||id==27.||id==29.?.86:id==22.?.52:id==23.?.36:id==24.||id==25.||id==28.?.2:id==30.?.7:id==32.?mix(.18,.6,smoothstep(.35,.6,wet)):veh>1.5&&(id==1.||id==7.)?.12+.22*smoothstep(.45,.7,wet)+.5*smoothstep(.3,.9,mud):id==18.?.75:id==11.||id==15.?.62:id==12.?.7:id==13.?.42:id==10.||id==4.?.8:id==5.?.08:id==2.?mix(.12,.5,smoothstep(.4,.6,wet)):mix(.16,.6,smoothstep(.35,.62,wet));`)
   .replace('#include <metalnessmap_fragment>',`float metalnessFactor=id==19.?1.:id==26.?.85:id==3.?.55:id==24.?.35:max(metalness,wear*.3);`)
   .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
    if(veh>0.&&(id<2.||id==7.||id==9.||id==33.||id==14.))material.specularColor=vec3(veh>1.5?.13:.07);`)

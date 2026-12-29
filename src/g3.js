@@ -15,9 +15,11 @@ function vanInit(){if(VN.ready)return;VN.ready=true;const vil=LAND.village;
  const N=VW*VH,Y=VN.Y=new Float32Array(N),D=VN.D=new Float32Array(N).fill(99),S1=new Float64Array(N),W1=new Float64Array(N);
  R.forEach((L,r)=>L.forEach(([x,z],k)=>{const a=(x-VX0)/2,b=(z-VZ0)/2;for(let j=max(0,Math.ceil(b-7));j<=min(VH-1,b+7);j++)for(let i=max(0,Math.ceil(a-7));i<=min(VW-1,a+7);i++){const d=hypot(i-a,j-b)*2,w=1/(d*d+.6)**3,q=j*VW+i;S1[q]+=w*H[r][k];W1[q]+=w;if(d<D[q])D[q]=d}}));
  const ramps=VN.ramps=[[0,.2],[0,.58],[0,.86],[1,.38],[2,.62]].map(([r,f])=>{const L=R[r],i=L.length*f|0,a=L[i-1],b=L[i+1],l=hypot(b[0]-a[0],b[1]-a[1]);return[...L[i],(b[0]-a[0])/l,(b[1]-a[1])/l]});
- for(let j=0;j<VH;j++)for(let i=0;i<VW;i++){const q=j*VW+i,x=VX0+i*2,z=VZ0+j*2,d=D[q],g=ground(x,z);let y=d<12?mix(g,S1[q]/W1[q],sst(11.5,4.9,d))+.42*sst(4.2,6,d)*sst(9.5,6.5,d):g;
+ for(let j=0;j<VH;j++)for(let i=0;i<VW;i++){const q=j*VW+i,x=VX0+i*2,z=VZ0+j*2,d=D[q],g=ground(x,z);let y=d<12?mix(g,S1[q]/W1[q],sst(11.5,4.9,d))+.62*sst(4.2,5.8,d)*sst(9.5,6.5,d):g;
   for(const[a,b,c,e]of ramps){const al=(x-a)*c+(z-b)*e,ac=abs((x-a)*-e+(z-b)*c);if(abs(al)<6.5&&ac<3.4)y+=1.45*(1-abs(al)/6.5)*min(1,3.4-ac)}
   const u=x-quayX(z);if(u<15&&z>-732&&z<-128)y=mix(y,qTop(min(u,10),z),sst(15,10,u));Y[q]=y}
+ // distance to the middle of the road, once a metre, for wheel tracks, slush and snowbanks
+ {const w=500,h=600,B=new Uint8Array(w*h).fill(255);R.forEach(L=>{for(let k=1;k<L.length;k++){const[a,b]=L[k-1],[c,d]=L[k],X=c-a,Z=d-b,l=X*X+Z*Z||1;for(let j=max(0,min(b,d)-VZ0-12|0);j<min(h,max(b,d)-VZ0+12);j++)for(let i=max(0,min(a,c)-VX0-12|0);i<min(w,max(a,c)-VX0+12);i++){const x=VX0+i+.5-a,z=VZ0+j+.5-b,u=clamp((x*X+z*Z)/l,0,1),q=min(255,hypot(x-X*u,z-Z*u)/12*255);if(q<B[j*w+i])B[j*w+i]=q}}});const t=new T.DataTexture(B,w,h,T.RedFormat);t.magFilter=t.minFilter=T.LinearFilter;t.unpackAlignment=1;t.needsUpdate=true;U.rds.value=t}
  {const P=new Float32Array(N*3),ix=[];for(let j=0;j<VH;j++)for(let i=0;i<VW;i++){const q=j*VW+i,x=VX0+i*2,z=VZ0+j*2,u=x-quayX(z);P.set([x,u<1.4?-5:u<10.6?Y[q]-.5:Y[q],z],q*3);if(i<VW-1&&j<VH-1)ix.push(q,q+VW,q+1,q+1,q+VW,q+VW+1)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setIndex(ix);g.computeVertexNormals();VN.town=new T.Mesh(g,patchMat);VN.town.frustumCulled=false;scene.add(VN.town)}
  // things to bump into

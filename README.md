@@ -17,6 +17,7 @@ The finished game sits at the top level, which is what GitHub Pages serves. Don'
 | `src/package.py` | Installable offline version: icons, file versions, service worker |
 | `src/vehicles.py`, `vroad.py`, `vsea.py`, `vkit.py` | Every vehicle: van and cars, boats, and the modelling kit they share. `python3 vehicles.py ferry` rebuilds just one |
 | `src/terrain.py`, `fleet4.py`, `trees.py`, `rock.py` | Generate the land and streets, houses and other fixed models, trees and rock |
+| `src/claude_copy.py` | Makes the copy for the public Claude link in `src/site/claude`; publish both copies together |
 | `src/pack.py` | Squeezes all the models into `models.bin`; the build runs it |
 | `src/traffic5.py` | Plans buoy positions and boat traffic |
 
