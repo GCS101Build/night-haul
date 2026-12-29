@@ -5,7 +5,7 @@ FE=(()=>{const CAP=8,goal=n=>n%2?POTS[8]:POTS[9],SPD={steady:16,storm:19,savage:
  // her berth: open water beside each quay, off the line between them
  const berth=(q,o)=>{const a0=atan2(o[0]-q[0],-(o[1]-q[1]));let b=q,m=-1e9;for(let a=-1.8;a<=1.81;a+=.1){if(abs(a)<.8)continue;const x=q[0]+sin(a0+a)*46,z=q[1]-cos(a0+a)*46,s=min(-land(x,z),46)-abs(abs(a)-1.3)*8;if(s>m){m=s;b=[x,z]}}return b},BE=[berth(POTS[9],POTS[8]),berth(POTS[8],POTS[9])];
  const R={g:new T.Group(),L:11.5,B:3.3,ready:0};
- function init(){if(R.ready)return;R.ready=1;const o={...V.ferry.o,hull:[.02,.035,.12],accent:[.6,.36,.03],trim:[.5,.5,.46]},m=new T.Mesh(geo(FLEET.ferry,pal(o)),mat({env:1.2,...o}));R.g.rotation.order='YXZ';m.scale.setScalar(.52);R.g.add(m);for(const x of[-2,2])glow([x,5,-5],3.4,0xffcf70,.9,R.g);R.blue=glow([0,11.5,-7],13,0x3a78ff,1,pf);scene.add(R.g)}
+ function init(){if(R.ready)return;R.ready=1;const o={...V.ferry.o,hull:[.02,.035,.12],accent:[.6,.36,.03],trim:[.5,.5,.46]},m=model(geo(FLEET.ferry,pal(o)),mat({env:1.3,veh:1,...o}));m.add(new T.Mesh(geo(FLEET.solveigname,pal(o)),m.material));R.g.rotation.order='YXZ';m.scale.setScalar(.52);R.g.add(m);for(const x of[-2,2])glow([x,5,-5],3.4,0xffcf70,.9,R.g);R.blue=glow([0,11.5,-7],13,0x3a78ff,1,pf);scene.add(R.g)}
  const later=(s,d,bad)=>S.q.push([s,d,bad]);
  function rival(dt,t){R.cd-=dt;const wait=R.leg>S.cr,g=BE[R.leg%2],q=goal(R.leg),dq=hypot(R.x-q[0],R.z-q[1]),dg=hypot(R.x-g[0],R.z-g[1]);
   if((R.th-=dt)<0){R.th=.3;HL.nav(R,g)}const e=HL.wr(R.go-R.h),sp=wait?0:(SPD[lv]+.4*S.cr)*(R.leg<S.cr?1.15:1)*(1-.35*min(1,abs(e)))*clamp(dg/70,.4,1);
@@ -42,7 +42,7 @@ FE=(()=>{const CAP=8,goal=n=>n%2?POTS[8]:POTS[9],SPD={steady:16,storm:19,savage:
 
 /* ================= Kåre's van: he races you to the orders ================= */
 KV=(()=>{const R={on:0,race:0,n:3},PACE={steady:1.85,storm:1.6,savage:1.55};let g,sh,w,cr;
- function init(){g=new T.Group();g.rotation.order='YXZ';const m=mat({wl:-9,rust:.3,env:1.5});g.add(new T.Mesh(geo(FLEET.truck,pal({accent:[.012,.012,.016],trim:[.5,.02,.015]})),m));w=VN.w.map(o=>{const c=o.clone();g.add(c);return c});cr=VN.cr.slice(0,3).map((o,i)=>{const c=o.clone();c.position.set(...VN.slot[i]);g.add(c);return c});
+ function init(){g=new T.Group();g.rotation.order='YXZ';const m=mat({wl:-9,rust:.3,env:1.6,veh:2});g.add(model(geo(FLEET.truck,pal({accent:[.012,.012,.016],trim:[.5,.02,.015]})),m));w=VN.w.map(o=>{const c=o.clone();g.add(c);return c});cr=VN.cr.slice(0,3).map((o,i)=>{const c=o.clone();c.position.set(...VN.slot[i]);g.add(c);return c});
   const c=document.createElement('canvas');c.width=512;c.height=96;const x=c.getContext('2d');x.fillStyle='#ff5040';x.font="800 74px 'Saira Condensed',Arial,sans-serif";x.textAlign='center';x.fillText('KÅRE FISK',256,74);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;for(const s of[1,-1]){const p=new T.Mesh(new T.PlaneGeometry(2.1,.4),new T.MeshBasicMaterial({map:t,transparent:true}));p.position.set(s*1.052,1.1,1.5);p.rotation.y=s*PI/2;g.add(p)}
   for(const a of[-.86,.86])glow([a,.8,2.95],1.1,0xff2010,.8,g);for(const a of[-.74,.74])glow([a,.88,-2.85],1.6,0xffd0a0,.9,g);scene.add(g);sh=VN.shade(3.1,7);VN.objs.push(g,sh)}
  const nxt=k=>{let b=k;for(const[j]of VN.n[k].e)if(VN.rd[j]<VN.rd[b])b=j;return b},len=(a,b)=>hypot(VN.n[a].x-VN.n[b].x,VN.n[a].z-VN.n[b].z)||.01,dir=(a,b)=>atan2(VN.n[b].x-VN.n[a].x,-(VN.n[b].z-VN.n[a].z));

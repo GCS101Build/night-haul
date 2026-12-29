@@ -2,7 +2,9 @@
 import re,json,hashlib,shutil,pathlib
 R=pathlib.Path(__file__).resolve().parent.parent;S=R/'src/site'
 HV=lambda b:hashlib.sha1(b).hexdigest()[:10]
-DATA=['terrain.js','models.js','tnorm.webp','tlight.webp','town.webp','rock.webp','trees.webp','poster.webp']
+import pack
+if (S/'models.js').exists(): pack.pack(S/'models.js',S/'models.bin')
+DATA=['terrain.js','models.bin','tnorm.webp','tlight.webp','town.webp','rock.webp','trees.webp','poster.webp']
 for f in DATA: shutil.copy(S/f,R/f)
 v={f:f'{f}?v={HV((R/f).read_bytes())}' for f in DATA+['lib/three.min.js']+[f'fonts/saira-condensed-latin-{w}-normal.woff2' for w in(500,600,700)]+[f'icons/{n}.png' for n in(180,192,512)]}
 g=(S/'game.js').read_text()
@@ -16,11 +18,12 @@ h=re.sub(r'<meta name="claude:search"[^>]*>\n','',h)
 face=''.join(f"@font-face{{font-family:'Saira Condensed';font-weight:{w};font-display:swap;src:url({v[f'fonts/saira-condensed-latin-{w}-normal.woff2']}) format('woff2')}}" for w in(500,600,700))
 head=f'''<meta name="description" content="A stormy night on Voldsfjorden: fish, captain the ferry, or deliver the catch through Volda.">
 <meta name="theme-color" content="#1c2b2d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Night Haul"><meta name="apple-mobile-web-app-status-bar-style" content="black">
-<link rel="manifest" href="{v['manifest.webmanifest']}"><link rel="apple-touch-icon" href="{v['icons/180.png']}"><link rel="icon" href="{v['icons/192.png']}">
+<link rel="preload" as="script" href="{v['game.js']}"><link rel="manifest" href="{v['manifest.webmanifest']}"><link rel="apple-touch-icon" href="{v['icons/180.png']}"><link rel="icon" href="{v['icons/192.png']}">
 <style>{face}#menu #off{{font-size:15px;color:var(--dim);margin:0;position:absolute;right:calc(24px + env(safe-area-inset-right));bottom:calc(52px + env(safe-area-inset-bottom));text-align:right;max-width:9em}}</style>'''
 h,n=re.subn(r'<link rel="stylesheet" href="https://fonts[^>]*>',lambda m:head,h);assert n==1
 h,n=re.subn(r'https://cdn\.jsdelivr\.net/npm/three@[^"]*',v['lib/three.min.js'],h);assert n==1
-for f in('terrain.js','models.js','game.js'):
+h=h.replace('fetch("models.bin")','fetch("'+v['models.bin']+'")')
+for f in('terrain.js','game.js'):
     assert h.count(f'src="{f}"')==1,f;h=h.replace(f'src="{f}"',f'src="{v[f]}"')
 h,n=re.subn(r'(<p id="keys")',r'<p id="off" role="status"></p>\1',h);assert n==1
 i=h.rindex('</body>') if '</body>' in h else len(h)

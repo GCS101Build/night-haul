@@ -3,7 +3,7 @@ s=open('g1.js').read()+open('g2.js').read().replace('/*G5*/',open('g5.js').read(
 h=open('index_v3.html').read()
 def q(a,b):
     global h;assert a in h,a;h=h.replace(a,b)
-q('<script src="trawler.js"></script>\n<script src="fleet.js"></script>','<script src="terrain.js"></script>\n<script src="models.js"></script>')
+q('<script src="trawler.js"></script>\n<script src="fleet.js"></script>','<script src="terrain.js"></script>\n<script>window.FLEETP=fetch("models.bin").then(r=>{if(!r.ok)throw 0;return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer()}).then(b=>{const n=new DataView(b).getUint32(0,true),o=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n)));o.bin=new Uint8Array(b,4+n);window.FLEET=o})</script>')
 q('<small>Pots aboard</small>','<small>Buoys collected</small>');q('<div><small>Hull</small><b id="hull">100%</b>','<div><small>Boat damage</small><b id="hull">0%</b>')
 q('<div class="vig"></div>','<div id="hurt"></div>');q('.vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 50%,#050d0e99 115%)}','#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;box-shadow:inset 0 0 140px 30px #c8280fcc}')
 import re
@@ -52,6 +52,8 @@ html{height:min(100vh,calc(100% + env(safe-area-inset-top)))!important;overflow:
 import re
 h,n=re.subn(r'<button id="pausd"[^>]*>.*?</button>','''<div id="pausd" class="hide" role="dialog" aria-modal="true" aria-labelledby="pt"><div><h2 id="pt" data-en="Paused">Paused</h2><p id="pn"></p><button id="pr" data-en="Carry on">Carry on</button><button id="pa" data-en="Start again">Start again</button><button id="ph" data-en="Back to home">Back to home</button></div></div>
 <style>#pausd{font-size:19px!important;font-weight:600!important;background:#061011c4!important}#pausd>div{display:grid;gap:12px;width:min(300px,82vw)}#pausd h2{font-size:52px;line-height:1;margin:0}#pausd p{margin:0 0 6px;font-weight:500;color:var(--dim)}#pausd p:empty{display:none}#pausd button{min-height:56px;border-radius:4px;background:#0f2325f0;font-size:20px;font-weight:700}#pausd #pr{background:var(--lamp);color:#1c1608}#pausd button:focus-visible{outline:3px solid #fff;outline-offset:3px}@media(max-height:480px){#pausd>div{grid-template-columns:repeat(3,1fr);width:min(620px,90vw)}#pausd h2,#pausd p{grid-column:1/-1}}</style>''',h);assert n==1
+a='<script src="game.js"></script>';assert h.count(a)==1
+h=h.replace(a,'''<script>FLEETP.then(()=>new Promise((ok,no)=>{const s=document.createElement('script');s.src="game.js";s.onload=ok;s.onerror=no;document.body.append(s)})).then(()=>{if(!window.__g)throw 0}).catch(()=>{const g=document.getElementById('go');g.disabled=false;g.textContent='Try again';g.onclick=()=>location.reload();document.getElementById('txt').textContent='The game did not load. Check your signal and try again.'})</script>''')
 open('site/index.html','w').write(h)
 P2
 node --check site/game.js

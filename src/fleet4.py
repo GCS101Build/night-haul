@@ -1,14 +1,6 @@
-src=open('fleet_v3.py').read()
-pre,post=src.split("out=[]\n");post=post
-exec(pre)
-FERRY_=FERRY
+"""Houses, church, lighthouse, elk and other fixed things. The vehicles are in vehicles.py."""
+exec(open('fleet_v3.py').read())
 MORE='''
-def crew(x,y,z,face=0,lean=0,c=ORANGE):
-    m=M.Translation((x,y,z))@M.Rotation(face,4,'Z')@M.Rotation(lean,4,'X');P=lambda *a:m@V(a)
-    for s in(1,-1):
-        tube(P(s*.11,0,.02),P(s*.12,0,.18),.085,ROPE,7);tube(P(s*.12,0,.15),P(s*.1,0,.85),.1,c,8,.12)
-        tube(P(s*.24,0,1.38),P(s*.33,.12,1.08),.075,c,7);tube(P(s*.33,.12,1.08),P(s*.22,.38,1.0),.065,c,7,.05);ball(P(s*.21,.42,1.0),.06,ROPE)
-    tube(P(0,0,.8),P(0,0,1.2),.17,c,10,.2);tube(P(0,0,1.2),P(0,0,1.46),.2,c,10,.12);ball(P(0,0,1.62),.135,c);ball(P(0,.05,1.61),.105,SKIN)
 def railrun(pts,h=.8,r=.02,mat=WHITE,rows=(.42,.8)):
     prev=None
     for p in pts:
@@ -18,77 +10,6 @@ def railrun(pts,h=.8,r=.02,mat=WHITE,rows=(.42,.8)):
         prev=p
 '''
 ids="CLAD,SLATE,TRIMW,STONE,SKIN,GREY,SNOW=12,13,14,15,16,17,18\n"
-T=open('boat.py').read()
-a=T.index('# hull\n');b=T.index('# merge\n');body=T[a:b]
-# rebuild the superstructure with finer parts
-c0=body.index("# cabin\n");c1=body.index("# floodlights, bridge gear");
-CAB='''
-def frame(c,s,rot,mat=GLASS):
-    m=M.Translation(c)@rot;w,h=s;t=.05
-    box(V(c)+rot@V((0,0,.004)),(w,h,.03),mat,0,rot)
-    for q,z in(((0,h/2,.03),(w+2*t,t,.05)),((0,-h/2,.03),(w+2*t,t,.05)),((w/2,0,.03),(t,h,.05)),((-w/2,0,.03),(t,h,.05))): box(V(c)+rot@V(q),z,TRIMW if mat==GLASS else METAL,.012,rot)
-rx=lambda a:M.Rotation(a,4,'X');ry=lambda a:M.Rotation(a,4,'Y');win=lambda c,s,rot=M():frame(c,(s[0],s[1]),rot)
-FR=rx(-math.pi/2);BK=rx(math.pi/2)@M.Rotation(math.pi,4,'Z')
-def wall(poly,y0,y1): pass
-# deckhouse, raked front, rounded edges
-def house(x,y0,y1,z0,z1,rake,tum,mat,bev=.1):
-    vs=[(sx*x*(tum if t else 1),(y0 if not f else y1-(rake if t else 0)),z1 if t else z0) for t in(0,1) for f in(0,1) for sx in(-1,1)]
-    bm=bmesh.new();q=[bm.verts.new(v) for v in vs]
-    for f in((0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)): bm.faces.new([q[i] for i in f])
-    bmesh.ops.recalc_face_normals(bm,faces=bm.faces[:]);bmesh.ops.bevel(bm,geom=bm.edges[:],offset=bev,segments=3,affect='EDGES',profile=.5);frombm(bm,mat,False)
-house(1.66,.6,4.75,1.0,3.5,.25,.97,WHITE)
-box((0,2.55,3.54),(3.62,4.6,.09),GREY,.035);box((0,2.55,3.47),(3.7,4.68,.05),TRIM,.02)
-house(1.42,1.55,4.25,3.56,5.62,-.42,.95,WHITE,.09)
-box((0,2.95,5.70),(3.25,3.75,.1),GREY,.045);box((0,2.95,5.63),(3.33,3.83,.05),TRIM,.02);box((0,4.72,5.58),(2.9,.42,.05),TRIM,.015,rx(-.25))
-sl=math.atan(.42/2.06)
-for x in(-.94,-.31,.31,.94):
-    frame((x,4.25+.42*.63+.012,4.9),(.54,.78),rx(-math.pi/2-sl)); tube((x-.12,4.6,4.62),(x+.08,4.72,5.05),.012,ROPE,4)
-for sd in(1,-1):
-    for y,w in((1.98,.5),(2.68,.66),(3.5,.72)): frame((sd*(1.42-.05*1.42*.65+.012),y,4.9),(w if 0 else .7,w),ry(sd*math.pi/2-sd*.034)@M.Rotation(0,4,'Z'))
-    for y in(1.55,2.55,3.55):
-        torus((sd*1.655,y,2.62),.19,.04,TRIMW,ry(math.pi/2),18,6);bm=bmesh.new();bmesh.ops.create_circle(bm,cap_ends=True,segments=18,radius=.18);frombm(bm,GLASS,False,M.Translation((sd*1.645,y,2.62))@ry(sd*math.pi/2))
-    torus((sd*1.52,1.3,4.15),.33,.08,ORANGE,ry(math.pi/2),24,8,cols=TRIMW)
-    railrun([(sd*1.74,y,3.58) for y in(.35,.9,1.5,2.2,3.0,3.8,4.6)],.85)
-    tube((sd*1.72,.75,1.9),(sd*1.72,4.3,1.95),.022,METAL,5);tube((sd*1.70,1.2,3.2),(sd*1.70,4.3,3.2),.03,METAL,5)
-    ball((sd*1.6,4.2,3.95),.1,(LAMP if 0 else METAL));box((sd*1.62,4.2,3.8),(.16,.3,.28),METAL,.03)
-    tube((sd*1.2,.66,3.35),(sd*1.2,.66,1.1),.03,METAL,5)
-railrun([(x,.33,3.58) for x in(-1.74,-1.1,-.5)],.85);railrun([(x,.33,3.58) for x in(.5,1.1,1.74)],.85)
-for x in(-.8,.8): frame((x,1.545,4.9),(.6,.68),BK)
-box((.0,1.54,4.55),(.62,.05,1.75),GREY,.02)
-box((.62,.585,2.1),(.8,.07,1.85),TRIMW,.03);box((.62,.55,2.08),(.66,.06,1.68),GREY,.04);frame((.62,.525,2.55),(.34,.4),BK);ball((.86,.5,2.05),.04,METAL)
-frame((-.75,.59,2.6),(.72,.5),BK);box((-.75,.5,1.5),(.9,.3,.7),GREY,.04)
-for i in range(8): tube((-1.45,.52,1.2+i*.3),(-1.12,.52,1.2+i*.3),.018,METAL,4)
-for x in(-1.45,-1.12): tube((x,.52,1.1),(x,.52,4.3),.022,METAL,5)
-tube((-.95,.6,4.1),(.35,.6,4.1),.27,TRIMW,16);[torus((x,.6,4.1),.275,.02,METAL,ry(math.pi/2),16,5) for x in(-.75,-.3,.15)]
-'''
-body=body[:c0]+CAB+body[c1:]
-body=body.replace("ball((-.85,2.5,6.05),.38,WHITE,(1,1,.9))","ball((-.85,2.5,6.05),.36,TRIMW,(1,1,.95))")
-DET='''
-crew(-.35,-2.9,1.02,.4,-.12);crew(.75,-2.2,1.02,-1.9,-.18,TRIM if 0 else ORANGE);crew(.35,3.3,3.6,0,0,GREY)
-random.seed(12)
-from mathutils import noise
-for cx,cy,r in((1.35,-5.6,.85),(1.0,-4.9,.6)):
-    bm=bmesh.new();bmesh.ops.create_icosphere(bm,subdivisions=4,radius=1)
-    for v in bm.verts:
-        p=v.co.copy();v.co=V((p.x*r,p.y*r*1.1,max(-.05,p.z)*r*.75))*(1+.28*noise.noise(p*2.2)+.10*noise.noise(p*7))
-    frombm(bm,NET,True,M.Translation((cx,cy,1.0)))
-for i in range(16): ball((1.3+random.uniform(-.7,.7),-5.4+random.uniform(-.8,.8),1.5+random.uniform(-.1,.2)),.075,ORANGE,(1,1,1.4))
-for sd in(1,-1):
-    prev=None
-    for i in range(1,NT-1,2):   # rubbing strakes
-        for s,rr in((.93,.055),(.72,.045)):
-            p=hp(i/NT,s,sd);q=hp((i+2)/NT if i+2<=NT else 1,s,sd);tube((p[0]+sd*.02,p[1],p[2]),(q[0]+sd*.02,q[1],q[2]),rr,TRIMW if s>.9 else HULL,6)
-    x,y,z=hp(.93,.62,sd);tube((x,y,z),(x+sd*.12,y+.05,z-.1),.12,METAL,10);tube((x+sd*.13,y+.05,z+.05),(x+sd*.16,y+.1,z-.75),.05,METAL,6);tube((x+sd*.16,y-.25,z-.7),(x+sd*.16,y+.45,z-.7),.05,METAL,6)
-    for i in(8,16,24): x,y,z=hp(i/NT,1,sd);box((x+sd*.02,y,z-.72),(.05,.42,.09),METAL,.01)
-for x in(-1.0,-.5,.5,1.0): tube((x,3.9,5.75),(x,3.9,5.95),.03,METAL,5)
-box((.0,1.9,5.95),(.9,.7,.42),TRIMW,.06);tube((1.35,2.0,5.75),(1.35,2.0,6.15),.13,METAL,10,.2)
-box((0,5.9,2.32),(1.1,.9,.35),TRIMW,.05)
-'''
-# the old rust-coloured mast reads better as painted steel
-body=body.replace(".13,RUST,9,.06)",".13,TRIMW,10,.06)").replace(",.1,RUST,8,.06); tip",",.1,TRIMW,9,.06); tip").replace(".09,RUST,8)",".09,TRIM,9)").replace("(1.45,-7.1,4.2),.1,RUST,8)","(1.45,-7.1,4.2),.1,TRIM,9)")
-body=body.replace("for i,(x,y) in enumerate(((1.4,-3.4),(1.45,-4.4)))","for i,(x,y) in enumerate(((1.4,-3.4),))")
-body=body.replace("for c in((-.3,-6.3,1.2),(.05,-6.65,1.18),(1.8,-5.4,1.2))","for c in((-.3,-6.3,1.2),(.05,-6.65,1.18))")
-BOAT="AOD=2.2;SC=2000\n"+body+DET
 def HOUSE(w,l,h1,rise,porch=0,dorm=0,rows=1,cols=3,piles=0,base=.7):
     return f'''
 AOD=3.5;SC=1000
@@ -342,63 +263,6 @@ def pane4(p,mat=METAL): add([V(q) for q in p],[[0,1,2,3]],mat)
 def arch(y,w,r=.47):
     for s in(1,-1): tube((s*(w-.16),y,.40),(s*(w+.03),y,.40),r,ROPE,20)
 """
-TRUCK=PR+"""
-W=1.02
-prism([(2.72,.42),(2.76,.98),(2.62,1.22),(1.95,1.42),(1.28,2.24),(1.05,2.32),(-.02,2.34),(-.10,2.2),(-.12,.42)],W,WHITE,.06,.86,1.5)
-pane4([(-.76,1.93,1.52),(.76,1.93,1.52),(.72,1.36,2.21),(-.72,1.36,2.21)]);pane4([(-.7,-.135,1.55),(.7,-.135,1.55),(.66,-.12,2.08),(-.66,-.12,2.08)])
-for s in(1,-1):
-    pane4([(s*.985,1.66,1.50),(s*.985,.12,1.50),(s*.885,.14,2.14),(s*.885,1.20,2.14)])
-    box((s*1.02,.88,1.30),(.03,.18,.04),ROPE,.01);box((s*1.0,.1,1.0),(.05,.02,1.0),ROPE,0);box((s*1.0,1.68,1.0),(.05,.02,.9),ROPE,0)
-    tube((s*.98,1.72,1.52),(s*1.18,1.78,1.62),.025,ROPE,5);box((s*1.22,1.78,1.70),(.14,.08,.26),ROPE,.03)
-    ball((s*.74,2.72,.88),.13,LAMP);box((s*.74,2.70,.88),(.38,.12,.30),ROPE,.04);ball((s*.62,2.74,.56),.07,LAMP)
-    box((s*.86,-2.83,.80),(.24,.05,.16),ORANGE,.02);box((s*.60,-2.83,.80),(.14,.05,.12),WHITE,.02)
-box((0,2.78,.80),(.92,.05,.26),ROPE,.02);box((0,2.80,.50),(2.02,.14,.20),GREY,.04)
-for k in range(3): box((0,2.815,.72+k*.08),(.9,.02,.025),METAL,0)
-box((0,2.875,.50),(.52,.02,.12),WHITE,0)
-arch(1.72,1.0);arch(-1.62,1.0)
-box((0,-1.4,.62),(1.5,2.9,.20),ROPE,.03);box((0,-1.50,.80),(2.08,2.66,.10),DECK,.015)
-for s in(1,-1):
-    for z in(.94,1.10,1.26): box((s*1.02,-1.50,z),(.045,2.62,.13),TRIM,.01)
-    for y in(-.24,-1.1,-1.95,-2.78): box((s*1.05,y,1.06),(.05,.08,.52),GREY,.01)
-    box((s*.93,-1.62,.92),(.24,1.1,.10),TRIM,.03)
-for z in(.94,1.10,1.26): box((0,-.2,z),(2.0,.045,.13),TRIM,.01)
-box((0,-2.80,.93),(2.0,.05,.16),TRIM,.01)
-for s in(1,-1): tube((s*.8,-.2,.8),(s*.8,-.2,2.5),.035,METAL,7);ball((s*.62,-.2,2.52),.10,LAMP)
-tube((-.84,-.2,2.44),(.84,-.2,2.44),.035,METAL,7)
-box((0,.75,2.40),(.8,.24,.12),ORANGE,.04);box((0,-2.88,.50),(1.9,.10,.14),GREY,.03)
-for s in(1,-1): box((s*.75,-2.12,.36),(.34,.03,.36),ROPE,0)
-"""
-CAR1=PR+"""
-prism([(2.08,.36),(2.12,.78),(1.95,.94),(1.0,1.03),(.35,1.50),(-1.25,1.52),(-1.98,1.0),(-2.05,.70),(-2.02,.36)],.89,ORANGE,.06,.70,1.06)
-pane4([(-.68,.96,1.08),(.68,.96,1.08),(.63,.42,1.475),(-.63,.42,1.475)]);pane4([(-.66,-1.88,1.08),(.66,-1.88,1.08),(.62,-1.33,1.47),(-.62,-1.33,1.47)])
-for s in(1,-1):
-    pane4([(s*.855,.82,1.07),(s*.855,-1.72,1.07),(s*.725,-1.28,1.44),(s*.725,.36,1.44)]);box((s*.80,-.42,1.25),(.10,.07,.42),ORANGE,0)
-    ball((s*.62,2.03,.72),.11,LAMP);box((s*.66,-2.03,.80),(.32,.06,.13),RUST,.02);box((s*.93,.78,1.08),(.16,.07,.12),ORANGE,.02)
-    box((s*.885,-.42,.70),(.02,.02,.55),ROPE,0)
-box((0,2.10,.50),(1.5,.08,.16),ROPE,.03);box((0,-2.06,.48),(1.6,.06,.18),ROPE,.03);box((0,-.45,1.55),(1.24,1.5,.09),SNOW,.04)
-arch(1.32,.87,.42);arch(-1.28,.87,.42)
-"""
-CAR2=PR+"""
-prism([(2.25,.40),(2.28,.95),(2.05,1.10),(1.35,1.16),(.75,1.72),(-2.15,1.76),(-2.30,1.05),(-2.28,.40)],.94,ORANGE,.06,.78,1.2)
-pane4([(-.76,1.30,1.21),(.76,1.30,1.21),(.70,.82,1.69),(-.70,.82,1.69)]);pane4([(-.74,-2.29,1.2),(.74,-2.29,1.2),(.68,-2.19,1.68),(-.68,-2.19,1.68)])
-for s in(1,-1):
-    pane4([(s*.925,1.12,1.2),(s*.925,-2.10,1.2),(s*.80,-2.02,1.66),(s*.80,.70,1.66)])
-    for y in(-.3,-1.35): box((s*.875,y,1.43),(.10,.08,.50),ORANGE,0)
-    ball((s*.68,2.20,.86),.12,LAMP);box((s*.80,-2.28,1.0),(.16,.06,.40),RUST,.02);box((s*1.0,1.0,1.22),(.18,.08,.14),ORANGE,.02);tube((s*.62,.5,1.82),(s*.62,-1.9,1.84),.025,GREY,5)
-box((0,2.26,.56),(1.7,.08,.2),ROPE,.03);box((0,-2.30,.52),(1.7,.06,.2),ROPE,.03);box((0,-.7,1.80),(1.3,2.3,.10),SNOW,.04)
-arch(1.45,.92,.45);arch(-1.45,.92,.45)
-"""
-WHEEL=PR+"""
-tube((-.13,0,0),(.13,0,0),.39,ROPE,22);torus((0,0,0),.33,.08,ROPE,M.Rotation(math.pi/2,4,'Y'),22,6)
-for s in(1,-1):
-    tube((s*.10,0,0),(s*.145,0,0),.23,GREY,18)
-    for i in range(5): a=i*1.2566;box((s*.15,math.cos(a)*.13,math.sin(a)*.13),(.02,.06,.06),ROPE,0)
-"""
-CRATE=PR+"""
-box((0,0,.17),(.62,.84,.34),ORANGE,.02);box((0,0,.345),(.54,.76,.03),SNOW,.01)
-for s in(1,-1): box((s*.32,0,.22),(.02,.7,.05),RUST,0);box((0,s*.43,.22),(.5,.02,.05),RUST,0)
-for x,y,r in((-.13,.05,.2),(.05,-.06,-.15),(.18,.08,.1)): ball((x,y,.38),.3,GREY,(.22,1.0,.16))
-"""
 ELK=PR+"""
 ball((0,-.05,1.72),.55,RUST,(.62,1.75,.80));ball((0,.55,1.92),.50,RUST,(.62,.95,.92));tube((0,.85,1.95),(0,1.45,2.32),.26,RUST,10,.17);tube((0,1.38,2.36),(0,2.02,2.06),.17,RUST,10,.13);ball((0,2.02,2.03),.15,RUST,(.9,1.1,1.0));tube((0,1.32,2.12),(0,1.30,1.72),.06,RUST,6,.02)
 for s in(1,-1):
@@ -418,10 +282,10 @@ tube((0,0,1.92),(0,0,1.95),.28,ROPE,14);tube((0,0,1.94),(0,0,2.22),.18,ROPE,14);
 """
 import base64
 R=[]
-R+=run('boat',BOAT,.16);R+=run('freighter',FREIGHT,.22);R+=run('ferry',FERRY_,.3);R+=run('rescue',RESCUE.replace("prev=None","crew(sd*.5,-2.2 if sd>0 else -3.1,1.0,sd*.8,0);prev=None",1),.3);R+=run('light',LIGHT)
+R+=run('light',LIGHT)
 R+=run('house0',H5(0));R+=run('house1',H5(1));R+=run('house2',HOUSE(7.6,10.5,3.4,3.3,rows=1,cols=3,piles=1,base=1.7));R+=run('house3',HOUSE(10.5,17,7.8,3.2,porch=1,rows=3,cols=6));R+=run('house4',H5(4));R+=run('house5',H5(5));R+=run('house6',H5(6))
 for k in(0,1,4,5,6): R+=run('house%d_lo'%k,H5(k,1))
-for n_,c_ in(('truck',TRUCK),('car1',CAR1),('car2',CAR2),('wheel',WHEEL),('crate',CRATE),('elk',ELK),('elkleg',ELKLEG),('snowman',SNOWM)): R+=run(n_,c_)
+for n_,c_ in(('elk',ELK),('elkleg',ELKLEG),('snowman',SNOWM)): R+=run(n_,c_)
 R+=run('church',CHURCH);R+=run('cont',CONT)
 open('site/models.js','w').write('// Modelled in Blender by script. uint32 index, int16 pos/sc, int8 normal, uint8 AO, uint8 material\nwindow.FLEET={\n'+',\n'.join('%s:{verts:%d,idx:%d,sc:%d,data:"%s"}'%(n,v,t,sc,base64.b64encode(b).decode()) for n,v,t,sc,b in R)+'};\n')
 for n,v,t,sc,b in R: print(n,v,'verts',t//3,'tris',len(b)//1024,'KB')

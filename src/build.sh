@@ -1,7 +1,7 @@
 #!/bin/bash
 # Rebuild the web app at the repository root from the sources in this folder.
 set -e; cd "$(dirname "$0")"; mkdir -p site
-for f in terrain.js models.js tnorm.webp tlight.webp town.webp rock.webp trees.webp poster.webp; do [ -f site/$f ] || cp ../$f site/; done
+for f in terrain.js models.bin tnorm.webp tlight.webp town.webp rock.webp trees.webp poster.webp; do [ -f site/$f ] || cp ../$f site/; done
 python3 - <<'P'   # terrain.py, rock.py and trees.py write jpg/png; the game loads smaller webp copies
 import os
 from PIL import Image

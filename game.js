@@ -163,12 +163,20 @@ sea.frustumCulled=false;scene.add(sea);
 
 /* ================= Blender models ================= */
 const SMAT=new T.MeshStandardMaterial();
-function geo(D,C){const sc=D.sc,b=bytes(D.data).buffer,n=D.verts;let k=0;const ix=new Uint32Array(b,k,D.idx);k+=D.idx*4;const pi=new Int16Array(b,k,n*3);k+=n*6;const no=new Int8Array(b,k,n*3);k+=n*3;const ao=new Uint8Array(b,k,n);k+=n;const mt=new Uint8Array(b,k,n);
- const q=new T.BufferGeometry();q.setIndex(new T.BufferAttribute(ix,1));q.setAttribute('position',new T.BufferAttribute(Float32Array.from(pi,v=>v/sc),3));q.setAttribute('normal',new T.BufferAttribute(Float32Array.from(no,v=>v/127),3));
- const co=new Float32Array(n*3),am=new Float32Array(n*2);for(let i=0;i<n;i++){co.set(C[mt[i]]||[1,0,1],i*3);am[i*2]=ao[i]/255;am[i*2+1]=mt[i]}q.setAttribute('color',new T.BufferAttribute(co,3));q.setAttribute('am',new T.BufferAttribute(am,2));return q}
-const pal=o=>[o.hull||[.03,.075,.085],[.6,.6,.56],[.17,.125,.085],[.075,.085,.09],[.028,.027,.026],[1,.72,.38],[1,.85,.6],o.accent||[.72,.13,.025],[.24,.12,.065],o.trim||[.05,.14,.13],[.05,.12,.09],[.085,.087,.085],[.8,.8,.8],[.045,.05,.055],[.68,.68,.63],[.13,.13,.128],[.45,.24,.16],[.2,.22,.23],[.66,.72,.80]];
+function geo(D,C){const[n,N,gl,sc,w,o]=D,B=FLEET.bin;let k=o;   // unpacks what pack.py wrote
+ const ix=new Uint32Array(N),P=new Float32Array(n*3),Z=new Float32Array(n*3),R=[new Uint8Array(n),new Uint8Array(n)];
+ for(let i=0,h=-1;i<N;i++){let d=B[k+i]|B[k+N+i]<<8;if(w>2)d|=B[k+2*N+i]<<16|B[k+3*N+i]<<24;const v=ix[i]=h+1-d;if(v>h)h=v}k+=N*w;
+ for(let c=0;c<3;c++){for(let i=0,a=0;i<n;i++){a=(a+(B[k+i]|B[k+n+i]<<8))<<16>>16;P[i*3+c]=a/sc}k+=2*n}
+ for(let c=0;c<3;c++){for(let i=0,a=0;i<n;i++){a=(a+B[k+i])<<24>>24;Z[i*3+c]=a/127}k+=n}
+ for(let c=0;c<2;c++){for(let i=0,a=0;i<n;i++)R[c][i]=a=(a+B[k+i])&255;k+=n}
+ const ao=R[0],mt=R[1],q=new T.BufferGeometry();q.setIndex(new T.BufferAttribute(ix,1));q.setAttribute('position',new T.BufferAttribute(P,3));q.setAttribute('normal',new T.BufferAttribute(Z,3));
+ const co=new Float32Array(n*3),am=new Float32Array(n*2);for(let i=0;i<n;i++){co.set(C[mt[i]]||[1,0,1],i*3);am[i*2]=ao[i]/255;am[i*2+1]=mt[i]}q.setAttribute('color',new T.BufferAttribute(co,3));q.setAttribute('am',new T.BufferAttribute(am,2));if(gl<N){const w=q.gl=new T.BufferGeometry();for(const k in q.attributes)w.setAttribute(k,q.attributes[k]);w.setIndex(new T.BufferAttribute(ix.slice(gl),1));q.setIndex(new T.BufferAttribute(ix.slice(0,gl),1))}return q}
+const model=(g,m)=>{const o=new T.Mesh(g,m);if(g.gl){const w=new T.Mesh(g.gl,glassM);w.renderOrder=2;o.add(w)}return o};
+const pal=o=>[o.hull||[.03,.075,.085],[.6,.6,.56],[.17,.125,.085],[.075,.085,.09],[.028,.027,.026],[1,.72,.38],[1,.85,.6],o.accent||[.72,.13,.025],[.24,.12,.065],o.trim||[.05,.14,.13],[.05,.12,.09],[.085,.087,.085],[.8,.8,.8],[.045,.05,.055],[.68,.68,.63],[.13,.13,.128],[.45,.24,.16],[.2,.22,.23],[.66,.72,.80],
+ // 19 on: chrome, window, tyre, black plastic, oilskins, fish, red lens, aluminium, seats, amber lens, work clothes, lit interior, white marking, deck paint, steel hull
+ [.78,.79,.8],[.02,.03,.03],[.022,.022,.023],[.026,.027,.029],o.oil||[.80,.33,.02],[.36,.40,.43],[.42,.012,.01],[.52,.54,.55],[.05,.055,.065],[.75,.24,.02],[.022,.035,.07],[.62,.46,.30],[.75,.75,.72],o.deck||[.06,.15,.10],o.hull||[.03,.075,.085]];
 function mat(o={}){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:.0,side:T.DoubleSide,fog:false,envMapIntensity:o.env??1.5});
- const mu={wl:{value:o.wl??.12},lp:{value:new V3(...(o.lamp||[0,0,0]))},ls:{value:o.ls||0},rust:{value:o.rust??1},scl:{value:o.tex||1},dmg:o.dmg||{value:0}};
+ const mu={wl:{value:o.wl??.12},lp:{value:new V3(...(o.lamp||[0,0,0]))},ls:{value:o.ls||0},rust:{value:o.rust??1},scl:{value:o.tex||1},dmg:o.dmg||{value:0},veh:{value:o.veh||0}};
  m.onBeforeCompile=s=>{Object.assign(s.uniforms,{fg:U.fg,dy:U.dy,gd:U.gd,cl:U.cl,flash:U.flash,t:U.t,bd:U.bd,tl:U.tl},mu);
   s.vertexShader=`attribute vec2 am;varying vec2 vm;varying vec3 op,on,wv,vic;varying float vs;
 #ifdef USE_INSTANCING
@@ -180,13 +188,22 @@ vm=am;op=position;on=normal;mat4 imx=mat4(1.);vic=vec3(.6);vs=0.;
 imx=instanceMatrix;vic=ic.rgb;vs=ic.a;
 #endif
 wv=(modelMatrix*imx*vec4(position,1.)).xyz-cameraPosition;`);
-  s.fragmentShader=`varying vec2 vm;varying vec3 op,on,wv,vic;varying float vs;uniform vec3 lp;uniform float wl,ls,rust,scl,dmg;float wet,bmp;
+  s.fragmentShader=`varying vec2 vm;varying vec3 op,on,wv,vic;varying float vs;uniform vec3 lp;uniform float wl,ls,rust,scl,dmg,veh;float wet,bmp,wear,mud;
 ${GSKY}
 vec4 tri(float s){s*=scl;vec3 w=abs(on);w/=w.x+w.y+w.z;return texture2D(cl,op.zy*s+vs)*w.x+texture2D(cl,op.xz*s+vs)*w.y+texture2D(cl,op.xy*s+vs)*w.z;}
 float hs(vec2 p){return fract(sin(dot(p,vec2(12.989,78.233)))*43758.545);}
 `+s.fragmentShader
   .replace('#include <color_fragment>',`#include <color_fragment>
    float id=floor(vm.y+.5),a=vm.x,vq=floor(vs*997.+.5)*.137;vec4 T1=tri(.16),T2=tri(.7);float n1=T1.r,n2=T2.r,dr=texture2D(cl,vec2((op.z+op.x)*.9*scl+vs,op.y*.06*scl)).r;bmp=0.;vec3 k=diffuseColor.rgb;float wd=length(wv),dt_=smoothstep(130.,25.,wd);
+   wear=mud=0.;if(veh>0.){float cv=length(fwidth(on))/max(length(fwidth(op)),1e-5);wear=smoothstep(9.,26.,cv)*smoothstep(.50,.66,n2*.6+n1*.4)*dt_;}
+   if(id==33.){float y=op.y+(n2-.5)*.06;vec2 pl=abs(fract(vec2(op.z*.42+.5*step(.5,fract(op.y*.5)),op.y*1.0))-.5);float sm=smoothstep(.488,.5,pl.x)+smoothstep(.478,.5,pl.y);bmp=(.012*sm+.02*n1)*dt_;k*=1.-.12*sm*dt_;
+     float st=texture2D(cl,vec2(op.z*.9,op.y*.05)).r;k=mix(k,k*.6+vec3(.10,.105,.10),smoothstep(.52,.78,st)*.45);
+     if(y<wl)k=vec3(.16,.03,.022)*(.7+.6*n2);else if(y<wl+.16/scl)k=vec3(.5,.5,.46);k=mix(k,vec3(.05,.065,.045),smoothstep(wl+.7,wl-.2,op.y+n1*.7)*.55);}
+   if(id==32.)k*=.62+.7*n2*T1.g*1.4;
+   if(id==21.)k=mix(k,vec3(.20,.195,.185),smoothstep(.42,.75,n1*.5+n2*.6)*.35);
+   if(id==26.)k*=.72+.4*n2;
+   if(id==24.){float b=smoothstep(-.25,.75,on.y);k=mix(vec3(.55,.57,.56),mix(vec3(.05,.09,.11),vec3(.16,.21,.23),n2),b);}
+   if(id==23.||id==29.||id==27.){k*=.6+.75*n2;if(id==23.){float cz=texture2D(cl,vec2((op.x+op.z)*1.7,op.y*1.1)).r;k*=.62+.6*cz;bmp=.03*cz;}}
    if(id<.5){float y=op.y+(n2-.5)*.05;if(y<wl)k=vec3(.17,.035,.024);else if(y<wl+.16/scl)k=vec3(.5,.5,.46);
      float g=abs(fract(op.y*4.2*scl)-.5)*2.;bmp=-.010*smoothstep(.86,1.,g)*dt_;k*=1.-.35*smoothstep(.88,1.,g)*dt_;
      k=mix(k,vec3(.05,.065,.045),smoothstep(wl+.55,wl-.2,op.y+n1*.6)*.45);}
@@ -199,17 +216,24 @@ float hs(vec2 p){return fract(sin(dot(p,vec2(12.989,78.233)))*43758.545);}
    if(id==14.||id==17.||id==1.)k*=.8+.3*n2;
    if(id==18.){k*=.9+.16*n2;bmp=.02*n2*dt_;}
    if(id==10.){k*=.35+1.3*T2.a;bmp=.03*texture2D(cl,op.xz*2.3).b;}
-   if(id<2.||id==9.||id==17.||id==14.&&ls>0.){float ru=smoothstep(.62,.84,n1*.42+dr*.42+(1.-a)*.2)*rust*.8;ru=max(ru,dmg*smoothstep(.62-.25*dmg,.7,T1.g*.6+n2*.5));k=mix(k,vec3(.16,.055,.02)*(.45+n2),ru*.8);k=mix(k,vec3(.012),dmg*smoothstep(.55,.75,T1.r*.7+T1.g*.45)*.85);}
+   if(id<2.||id==9.||id==17.||id==33.||id==14.&&ls>0.){float ru=smoothstep(.62,.84,n1*.42+dr*.42+(1.-a)*.2)*rust*.8;ru=max(ru,dmg*smoothstep(.62-.25*dmg,.7,T1.g*.6+n2*.5));k=mix(k,vec3(.16,.055,.02)*(.45+n2),ru*.8);k=mix(k,vec3(.012),dmg*smoothstep(.55,.75,T1.r*.7+T1.g*.45)*.85);}
    else if(id==3.||id==8.)k*=.55+.9*n2;
-   if(id<5.||id>6.)k*=mix(.18,1.,a);wet=n1;diffuseColor.rgb=k;`)
+   if(id<5.||id>6.)k*=mix(.18,1.,a);if(veh>0.){float pt=id<2.||id==7.||id==9.||id==14.||id==17.||id==33.?1.:0.;k=mix(k,mix(vec3(.13,.06,.035),vec3(.30,.31,.31),step(.5,T1.a)),wear*pt*min(1.,rust*1.6));
+     k*=mix(1.,.55+.45*smoothstep(.0,.55,a),pt);  // grime settles in the corners
+     if(veh>1.5&&(pt>0.||id==26.||id==22.||id==20.)){mud=clamp((1.-smoothstep(.15,1.0,op.y-(n1-.5)*.8-(dr-.5)*.5))*(.75+.6*n2)+.12*n1,0.,.9);k=mix(k,vec3(.105,.092,.08)*(.7+.6*n2),mud);wet=0.;}
+     else if(pt>0.){float s=smoothstep(.55,.85,dr*.75+n1*.25)*abs(on.y-1.)*.35;k=mix(k,vec3(.42,.43,.42),s*.45);}}
+   wet=n1;diffuseColor.rgb=k;`)
   .replace('#include <roughnessmap_fragment>',`#include <roughnessmap_fragment>
-   roughnessFactor=id==18.?.75:id==11.||id==15.?.62:id==12.?.7:id==13.?.42:id==10.||id==4.?.8:id==5.?.08:id==2.?mix(.12,.5,smoothstep(.4,.6,wet)):mix(.16,.6,smoothstep(.35,.62,wet));`)
+   roughnessFactor=id==19.?.1:id==26.?.34+.25*wet:id==21.||id==27.||id==29.?.86:id==22.?.52:id==23.?.36:id==24.||id==25.||id==28.?.2:id==30.?.7:id==32.?mix(.18,.6,smoothstep(.35,.6,wet)):veh>1.5&&(id==1.||id==7.)?.12+.22*smoothstep(.45,.7,wet)+.5*smoothstep(.3,.9,mud):id==18.?.75:id==11.||id==15.?.62:id==12.?.7:id==13.?.42:id==10.||id==4.?.8:id==5.?.08:id==2.?mix(.12,.5,smoothstep(.4,.6,wet)):mix(.16,.6,smoothstep(.35,.62,wet));`)
+  .replace('#include <metalnessmap_fragment>',`float metalnessFactor=id==19.?1.:id==26.?.85:id==3.?.55:id==24.?.35:max(metalness,wear*.3);`)
+  .replace('#include <lights_physical_fragment>',`#include <lights_physical_fragment>
+   if(veh>0.&&(id<2.||id==7.||id==9.||id==33.||id==14.))material.specularColor=vec3(veh>1.5?.13:.07);`)
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
    if(bmp!=0.){vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition),R1=cross(sy,normal),R2=cross(normal,sx);float dd=dot(sx,R1);vec3 gg=sign(dd)*(dFdx(bmp)*R1+dFdy(bmp)*R2);normal=normalize(abs(dd)*normal-gg);}`)
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
    if(id==5.){diffuseColor.rgb=vec3(.01);float on_=vs<0.?1.:vs>0.?step(.34,hs(vec2(floor((abs(on.x)>.5?op.z:op.x+40.)*.5+20.3),floor(op.y*.37))+vq)):1.;
     float gr=vs>0.?.55+.5*n1:.35+.9*smoothstep(-.4,.5,fract(op.y*.9+.1)-.3+n2*.3);totalEmissiveRadiance=mix(vec3(1.,.5,.17),vec3(1.,.74,.42),n1)*gr*(vs>0.?1.5:1.35)*on_+vec3(.012,.016,.02)*(1.-on_);}
-   if(id==6.)totalEmissiveRadiance=vec3(1.,.8,.52)*10.;`)
+   if(id==6.)totalEmissiveRadiance=vec3(1.,.8,.52)*10.;if(id==30.)totalEmissiveRadiance=diffuseColor.rgb*vec3(1.5,1.12,.72)*(.35+.65*a);if(id==27.&&veh>0.&&veh<1.5)totalEmissiveRadiance=diffuseColor.rgb*vec3(1.2,.8,.5);if(id==25.||id==28.)totalEmissiveRadiance=diffuseColor.rgb*.35;`)
   .replace('#include <opaque_fragment>',`outgoingLight+=diffuseColor.rgb*flash*vec3(.8,.92,1.2)*(.35+1.5*max(0.,dot(inverseTransformDirection(normal,viewMatrix),bd)))*a;
    if(ls>0.){vec3 L=lp-op;float d2=dot(L,L);outgoingLight+=diffuseColor.rgb*vec3(1.,.7,.4)*ls*max(0.,dot(normalize(on),L*inversesqrt(d2))*.8+.2)/(1.+d2)*a;}
    #ifdef VLIT
@@ -218,7 +242,10 @@ float hs(vec2 p){return fract(sin(dot(p,vec2(12.989,78.233)))*43758.545);}
    {float hold=id==5.||id==6.?.45:1.;vec3 c0=outgoingLight;outgoingLight=mix(c0,atm(c0,wv+cameraPosition,cameraPosition),hold);}
    #include <opaque_fragment>`).replace('uniform vec3 lp;',(o.vlit?'\n#define VLIT\n':'')+'uniform sampler2D tl;uniform vec3 lp;')};
  m.customProgramCacheKey=()=>'m'+(o.vlit?1:0);return m}
-const DMG={value:0},boat=new T.Group();scene.add(boat);{const g=geo(FLEET.boat,pal({})),m=new T.Mesh(g,mat({dmg:DMG,rust:.75}));m.castShadow=m.receiveShadow=true;boat.add(m)}
+const glassM=new T.MeshStandardMaterial({color:0x0a1212,roughness:.04,metalness:0,envMapIntensity:2.2,transparent:true,depthWrite:false,side:T.DoubleSide,fog:false});
+glassM.onBeforeCompile=s=>{s.uniforms.cl=U.cl;s.vertexShader='varying vec3 op;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nop=position;');s.fragmentShader='varying vec3 op;uniform sampler2D cl;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`float fz=pow(1.-abs(dot(normalize(vViewPosition),normal)),4.);float dm=texture2D(cl,op.zy*.5+op.x).r,al=.20+.55*fz+.16*smoothstep(.5,.8,dm);gl_FragColor=vec4(outgoingLight*(1.+3.*fz)+vec3(.012,.014,.014)*dm,al);`).replace('#include <premultiplied_alpha_fragment>','')};
+glassM.blending=T.CustomBlending;glassM.blendSrc=T.OneFactor;glassM.blendDst=T.OneMinusSrcAlphaFactor;
+const DMG={value:0},boat=new T.Group();scene.add(boat);{const g=geo(FLEET.boat,pal({})),m=model(g,mat({dmg:DMG,rust:.75,veh:1}));m.castShadow=m.receiveShadow=true;boat.add(m);m.add(new T.Mesh(geo(FLEET.boatname,pal({})),m.material))}
 const hemi=new T.HemisphereLight(0x8fb0c4,0x0d1a20,.55);scene.add(hemi);
 const moon=new T.DirectionalLight(0xc4d6e6,1.5);moon.position.set(-80,40,38);scene.add(moon);
 const rim=new T.DirectionalLight(0xc8d4cc,1.1);rim.position.set(-48,30,-88);scene.add(rim);
@@ -380,7 +407,7 @@ const V={freighter:{o:{hull:[.02,.045,.1],accent:[.5,.1,.03],trim:[.1,.18,.22],l
  skiff:{o:{hull:[.3,.3,.28],accent:[.03,.12,.28],trim:[.35,.03,.02],lamp:[0,4.6,2.8],ls:12,wl:.05,rust:.1},d:'rescue',L:6.3,B:2,dy:.05,li:[[0,3.5,-2.3]],pw:3},
  red:{...TW,o:{hull:[.2,.025,.016],trim:[.4,.38,.33],...tl_}},blue:{...TW,o:{hull:[.02,.065,.16],trim:[.45,.25,.04],...tl_}},white:{...TW,o:{hull:[.5,.5,.47],trim:[.03,.09,.2],...tl_}},yellow:{...TW,o:{hull:[.45,.25,.03],trim:[.05,.06,.07],...tl_}}};
 {const K=['skiff','red','skiff','white','freighter','skiff','blue','yellow','skiff','red','skiff','white','freighter','skiff'];K.forEach((k,i)=>{const u=.16+.7*((i*.618)%1),cx=mix(300,-170,u),cz=mix(-450,20,u);let L=300;const big=k=='freighter',ok=()=>{for(let q=-1;q<=1;q+=.05)if(land(cx+q*L,cz+q*L)>-(big?48:26)||hypot(cx+q*L-LH.x,cz+q*L-LH.z)<48)return false;return true};while(L>40&&!ok())L-=10;const v=big?10:k=='skiff'?20:13;PLAN.t.push([k,cx,cz,L,L,(i%2?1:-1)*v/(L*1.1),(i*2.4)%6.28,-PI/2+.09])})}
-const proto={},FL=PLAN.t.map(([k,cx,cz,a,b,w,p,e],i)=>{const v=V[k];if(!proto[k]){const m=mat({env:1.2,...v.o}),P=pal(v.o);proto[k]=[new T.Mesh(geo(FLEET[v.d],P),m),new T.Mesh(geo(FLEET[v.d+'_lo'],P),m)]}
+const proto={},FL=PLAN.t.map(([k,cx,cz,a,b,w,p,e],i)=>{const v=V[k];if(!proto[k]){const m=mat({env:1.3,veh:1,...v.o}),P=pal(v.o);proto[k]=[model(geo(FLEET[v.d],P),m),model(geo(FLEET[v.d+'_lo'],P),m)]}
  const f={n:k,e:e||0,c:[cx,cz],a,b,w,p,i,...v,nm:0,x:1e6,z:1e6,v:0,f:[0,1],g:new T.Group(),ox:0,oz:0,hi:proto[k][0].clone(),lo:proto[k][1].clone()};f.g.rotation.order='YXZ';f.g.add(f.hi,f.lo);for(const l of f.li)glow(l,f.L>20?4:2.2,0xffcf90,.7,f.g);if(v.flag)flag(f.g,1.95,2,7.55,3.2,1.9,-PI/2);else if(f.L>20)flag(f.g,0,k=='ferry'?3:5,f.L*.97,5,4.2,-PI/2);scene.add(f.g);return f});
 const resc=FL.find(f=>f.n=='rescue');
 function sail(f,t,dt){const q=f.p+f.w*t,big=f.L>20;
@@ -487,7 +514,7 @@ function strike(){const az=S.ch+(random()-.5)*1.15,ds=380+random()*750,x=cam.pos
  const dl=ds/900;burst('crack',2.2*(1.3-ds/1300),.5,dl);burst('thu',4.5,5.5,dl+.05);if(ds<600)shake=max(shake,.35)}
 
 let gm=best.gm=='ferry'?'ferry':'fish';best.up=best.up||{e:0,h:0,b:0};best.kr=best.kr||0;
-const trawlerBits=boat.children.filter(c=>c.isMesh||c.isSprite),pf=new T.Group();{const m=proto.ferry[0].clone();pf.add(m);pf.scale.setScalar(.52);flag(pf,0,3,21,6,5,-PI/2);for(const x of[-4,4])glow([x,9.7,-9.8],5,0xffd9a0,.6,pf);boat.add(pf)}
+const trawlerBits=boat.children.filter(c=>c.isMesh||c.isSprite),pf=new T.Group();{const m=proto.ferry[0].clone();pf.add(m);m.add(new T.Mesh(geo(FLEET.ferryname,pal(V.ferry.o)),m.material));pf.scale.setScalar(.52);flag(pf,0,3,21,6,5,-PI/2);for(const x of[-4,4])glow([x,9.7,-9.8],5,0xffd9a0,.6,pf);boat.add(pf)}
 const quay=(x,z)=>{for(let i=0;i<200&&land(x,z)>-44;i++){const a=land(x+8,z)-land(x-8,z),b=land(x,z+8)-land(x,z-8),l=hypot(a,b)||1;x-=a/l;z-=b/l}return[x,z]};
 POTS.push(quay(335,-478),quay(VS[0].x+20,VS[0].z));const QN=['Volda','Folkestad'];
 
@@ -602,8 +629,8 @@ $('dn').onclick=()=>{eve=!eve;best.eve=eve;save();mood()};
 const rCam=new T.PerspectiveCamera();rCam.matrixWorldAutoUpdate=false;let rRT=null;const mirR=new T.Matrix4().makeScale(1,-1,1),mirU=new T.Matrix4().makeScale(1,-1,1);
 let lodN=0;function mirror(){if(!U.rk.value)return;const w=max(2,mainRT.width*(small?.35:.5)|0),h=max(2,mainRT.height*(small?.35:.5)|0);if(!rRT||rRT.width!=w||rRT.height!=h){rRT?.dispose();rRT=new T.WebGLRenderTarget(w,h,{type:T.HalfFloatType,minFilter:T.LinearFilter,magFilter:T.LinearFilter})}
  cam.updateMatrixWorld();rCam.matrixWorld.copy(cam.matrixWorld).premultiply(mirR).multiply(mirU);rCam.matrixWorldInverse.copy(rCam.matrixWorld).invert();rCam.projectionMatrix.copy(cam.projectionMatrix);rCam.projectionMatrix.elements[9]*=-1;rCam.projectionMatrixInverse.copy(rCam.projectionMatrix).invert();
- const hide=[...(S.vm?[VN.ar,VN.tk,VN.sh]:[]),sea,rain,spray,boat,bolt,pillar,...HL.beams,ctM,fish,...sheets.map(u=>u.m)],was=hide.map(o=>o.visible);hide.forEach(o=>o.visible=false);U.cam.value.set(cam.position.x,-cam.position.y,cam.position.z);U.mir.value=1;const sh=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;
- R.setRenderTarget(rRT);R.render(scene,rCam);R.setRenderTarget(null);R.shadowMap.autoUpdate=sh;hide.forEach((o,i)=>o.visible=was[i]);U.cam.value.copy(cam.position);U.mir.value=0;U.rtx.value=rRT.texture;U.rvp.value.multiplyMatrices(rCam.projectionMatrix,rCam.matrixWorldInverse)}
+ const hide=[...(S.vm?[VN.ar,VN.tk,VN.sh]:[]),sea,rain,spray,boat,bolt,pillar,...HL.beams,ctM,fish,...sheets.map(u=>u.m)],was=hide.map(o=>o.visible);hide.forEach(o=>o.visible=false);const near=FL.filter(o=>o.hi.visible&&!o.off);for(const o of near){o.hi.visible=false;o.lo.visible=true}U.cam.value.set(cam.position.x,-cam.position.y,cam.position.z);U.mir.value=1;const sh=R.shadowMap.autoUpdate;R.shadowMap.autoUpdate=false;
+ R.setRenderTarget(rRT);R.render(scene,rCam);R.setRenderTarget(null);R.shadowMap.autoUpdate=sh;hide.forEach((o,i)=>o.visible=was[i]);for(const o of near){o.hi.visible=true;o.lo.visible=false}U.cam.value.copy(cam.position);U.mir.value=0;U.rtx.value=rRT.texture;U.rvp.value.multiplyMatrices(rCam.projectionMatrix,rCam.matrixWorldInverse)}
 let intro=calm?1:0;
 
 /* ================= draw ================= */
@@ -614,7 +641,7 @@ function draw(dt){const t=S.t;U.t.value=t;U.wa.value.set(...WA);{const vis={stea
  boat.position.set(S.x,S.y,S.z);boat.rotation.order='YXZ';boat.rotation.set(S.pi,-S.h-S.tw,-S.ro);boat.updateMatrixWorld(true);const M=boat.matrixWorld;
  U.boatInv.value.copy(M).invert();U.lampA.value.set(0,7,2).applyMatrix4(M);U.lampB.value.set(0,8.5,-.5).applyMatrix4(M);U.beamP.value.set(0,5.9,-5).applyMatrix4(M);U.beamD.value.set(0,-.17,-1).normalize().transformDirection(M);if(S.vm)drawV(dt,t);sea.position.set(S.x,0,S.z);
  HL.draw(t);FE.draw(t);const LI=[];buoys.forEach((b,i)=>{const[x,z]=POTS[i],on=!S.fm&&!S.vm&&!S.got.includes(i);b.visible=on;const y=seaY(x,z,t),k=(t*.7+i*.31)%1<.45?1:.22;b.position.set(x,y,z);b.rotation.set((seaY(x,z+1.5,t)-y)*.45,0,-(seaY(x+1.5,z,t)-y)*.45);const d=hypot(x-cam.position.x,z-cam.position.z);b.g.scale.setScalar(4+d*.045);b.g.material.opacity=k*clamp(1.25-d/1200,.3,1);b.l.material.emissiveIntensity=k*6;if(on)LI.push([d,x,y+2.75,z,k,1,.22,.12])});
- for(const o of FL)if(!o.off){const d=hypot(o.x-cam.position.x,o.z-cam.position.z);o.hi.visible=d<(o.L>20?300:130);o.lo.visible=!o.hi.visible;if(d<500)for(let j=0;j<(o.L>20?2:1);j++){v0.set(...o.li[j]).applyMatrix4(o.g.matrixWorld);LI.push([v0.distanceTo(cam.position),v0.x,v0.y,v0.z,o.pw,1,.7,.4])}}
+ for(const o of FL)if(!o.off){const d=hypot(o.x-cam.position.x,o.z-cam.position.z);o.hi.visible=d<(o.L>20?130:62);o.lo.visible=!o.hi.visible;if(d<500)for(let j=0;j<(o.L>20?2:1);j++){v0.set(...o.li[j]).applyMatrix4(o.g.matrixWorld);LI.push([v0.distanceTo(cam.position),v0.x,v0.y,v0.z,o.pw,1,.7,.4])}}
  LI.sort((a,b)=>a[0]-b[0]);for(let i=0;i<12;i++){const l=LI[i];if(l){U.li.value[i].set(l[1],l[2],l[3],l[4]);U.lc.value[i].set(l[5],l[6],l[7])}else U.li.value[i].w=0}
  {const a=t*.55;lampG.rotation.y=-a;U.lhD.value.set(sin(a),-cos(a));const x=cam.position.x-LH.x,z=cam.position.z-LH.z,d=hypot(x,z),al=abs(x*sin(a)-z*cos(a))/d;lg.scale.setScalar(12+d*.04+70*max(0,(al-.985)/.015))}
  CT.forEach((c,i)=>{if(c.sink>0)c.sink+=dt;c.x+=c.vx*dt;c.z+=c.vz*dt;c.vx*=1-dt;c.vz*=1-dt;const y=seaY(c.x,c.z,t,6);O3.position.set(c.x,y-.1-max(0,c.sink-1.5)*.9+(c.sink>0?sin(min(c.sink,1)*PI)*1.6:0),c.z);O3.rotation.set((seaY(c.x,c.z+3,t,6)-y)*-.25+.1+c.sink*.5,c.r+t*.03,.16*sin(t*.8+i)+c.sink*.3);O3.scale.setScalar(c.off||c.sink>7?.0001:1);O3.updateMatrix();ctM.setMatrixAt(i,O3.matrix)});ctM.instanceMatrix.needsUpdate=true;
@@ -672,7 +699,7 @@ HL=(()=>{const Q=POTS[8],CAP=10,wr=a=>((a+PI)%(2*PI)+2*PI)%(2*PI)-PI,dq=(x,z)=>h
  const raft=new T.Group();{const a=mk(new T.TorusGeometry(1.5,.42,12,28).rotateX(PI/2),0xd8480f),b=mk(new T.ConeGeometry(1.5,1.5,6,1,true),0xe06a18);b.position.y=.95;b.material.side=T.DoubleSide;const c=mk(new T.CylinderGeometry(1.4,1.4,.12,20),0x20262a);raft.add(a,b,c);raft.l=glow([0,2.2,0],9,0xff3a20,1,raft);scene.add(raft)}
  const gold=buoys[0].clone();{const m=new T.MeshStandardMaterial({color:0xffb21a,roughness:.2,metalness:.6,emissive:0x7a4300});gold.traverse(o=>{if(o.isMesh)o.material=m});gold.children.filter(o=>o.isSprite).forEach(o=>gold.remove(o));glow([0,2.8,0],11,0xffc040,.9,gold);gold.scale.setScalar(1.35);scene.add(gold)}
  // Kåre: a black trawler after the same fish
- const K={g:new T.Group(),L:V.red.L,B:V.red.B};{const o={...V.red.o,hull:[.012,.012,.015],accent:[.55,.02,.015],trim:[.25,.02,.015]},m=mat({env:1.3,...o});K.g.rotation.order='YXZ';K.g.add(new T.Mesh(geo(FLEET[V.red.d],pal(o)),m));for(const l of V.red.li)glow(l,3.2,0xff5a30,.9,K.g);scene.add(K.g)}
+ const K={g:new T.Group(),L:V.red.L,B:V.red.B};{const o={...V.red.o,hull:[.012,.012,.015],accent:[.55,.02,.015],trim:[.25,.02,.015]},m=mat({env:1.3,veh:1,...o});K.g.rotation.order='YXZ';K.g.add(model(geo(FLEET[V.red.d],pal(o)),m),new T.Mesh(geo(FLEET.karename,pal(o)),m));for(const l of V.red.li)glow(l,3.2,0xff5a30,.9,K.g);scene.add(K.g)}
  const tg=document.createElement('div');tg.style.cssText='position:absolute;left:0;top:0;font-size:16px;font-weight:700;color:#fff;background:#0c0d10d9;border-bottom:3px solid #e03a2a;border-radius:4px;padding:0 8px;white-space:nowrap;display:none';tg.setAttribute('aria-hidden','true');$('hud').append(tg);
  // shared by Kåre and the rival ferry: pick a heading, ride the waves, push apart on contact
  const nav=(K,g)=>{const a0=atan2(g[0]-K.x,-(g[1]-K.z));let bc=1e9;for(let a=-1.8;a<=1.81;a+=.3){const h=a0+a;let c=abs(a)+abs(wr(h-K.h))*.25;for(let s=.7;s<4;s+=.8){const x=K.x+sin(h)*K.v*s-0,z=K.z-cos(h)*K.v*s;if(land(x,z)>-20)c+=6/s;if(hypot(x-LH.x,z-LH.z)<42)c+=6/s;if(FARM&&!S.fm&&hypot(x-FARM.x,z-FARM.z)<27)c+=6/s;for(const f of FL){if(f.off)continue;const X=x-f.x-f.f[0]*f.v*s,Z=z-f.z-f.f[1]*f.v*s;if(abs(X)<44&&abs(Z)<44&&abs(X*f.f[0]+Z*f.f[1])<f.L+8&&abs(-X*f.f[1]+Z*f.f[0])<f.B+7)c+=4/s}}if(c<bc){bc=c;K.go=h}}};
@@ -763,16 +790,16 @@ function vanInit(){if(VN.ready)return;VN.ready=true;const vil=LAND.village;
    const cv=document.createElement('canvas');cv.width=1024;cv.height=160;const k=cv.getContext('2d');k.fillStyle=n[3];k.fillRect(0,0,1024,160);k.fillStyle='#fff6e2';k.font="700 112px 'Saira Condensed',Arial,sans-serif";k.textAlign='center';k.fillText(n[0],512,120,960);const t=new T.CanvasTexture(cv);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;
    const dk=new T.MeshBasicMaterial({color:0x15181a}),lt=new T.MeshBasicMaterial({map:t});lt.color.setScalar(1.3);const m=new T.Mesh(new T.BoxGeometry(big?7.4:5,big?1.16:.86,.16),[dk,dk,dk,dk,lt,dk]);m.position.set(x,gv(x,z)+(b.t==3?4.1:3.5),z);m.rotation.y=b.h+(sx?(u>0?PI/2:-PI/2):(v>0?0:PI));scene.add(m);VN.signs.push(m)})}
  // truck
- const tm=mat({wl:-9,rust:.18,env:1.5}),tg=new T.Mesh(geo(FLEET.truck,pal({accent:[.75,.10,.02],trim:[.03,.13,.24]})),tm);VN.g.add(tg);
+ const tm=mat({wl:-9,rust:.18,env:1.6,veh:2}),tg=model(geo(FLEET.truck,pal({accent:[.75,.10,.02],trim:[.03,.13,.24]})),tm);VN.g.add(tg);
  const wg=geo(FLEET.wheel,pal({}));VN.w=[[-.9,.39,-1.72],[.9,.39,-1.72],[-.9,.39,1.62],[.9,.39,1.62]].map(p=>{const m=new T.Mesh(wg,tm);m.position.set(...p);m.rotation.order='YXZ';VN.g.add(m);return m});
  {const c=document.createElement('canvas');c.width=512;c.height=96;const x=c.getContext('2d');x.fillStyle='#fff';x.font="800 74px 'Saira Condensed',Arial,sans-serif";x.textAlign='center';x.fillText('VOLDA FISK',256,74);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;for(const s of[1,-1]){const m=new T.Mesh(new T.PlaneGeometry(2.1,.4),new T.MeshBasicMaterial({map:t,transparent:true,color:0xb0b4b4}));m.position.set(s*1.052,1.1,1.5);m.rotation.y=s*PI/2;VN.g.add(m)}}
- const cg=geo(FLEET.crate,pal({accent:[.8,.16,.02]})),cm=mat({wl:-9,rust:0});VN.slot=[[-.68,.86,.72],[0,.86,.72],[.68,.86,.72],[-.68,.86,1.68],[0,.86,1.68],[.68,.86,1.68],[-.34,1.21,.75],[.36,1.21,.78]];VN.cr=VN.slot.map(p=>{const m=new T.Mesh(cg,cm);m.position.set(...p);VN.g.add(m);return m});VN.fly=Array.from({length:10},()=>{const m=new T.Mesh(cg,cm);m.visible=false;scene.add(m);return{m,on:0}});
+ const cg=geo(FLEET.crate,pal({accent:[.8,.16,.02]})),cm=mat({wl:-9,rust:0,veh:1});VN.slot=[[-.68,.86,.72],[0,.86,.72],[.68,.86,.72],[-.68,.86,1.68],[0,.86,1.68],[.68,.86,1.68],[-.34,1.21,.75],[.36,1.21,.78]];VN.cr=VN.slot.map(p=>{const m=new T.Mesh(cg,cm);m.position.set(...p);VN.g.add(m);return m});VN.fly=Array.from({length:10},()=>{const m=new T.Mesh(cg,cm);m.visible=false;scene.add(m);return{m,on:0}});
  const blob=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,6,32,32,32);g.addColorStop(0,'#000c');g.addColorStop(.6,'#0007');g.addColorStop(1,'#0000');x.fillStyle=g;x.fillRect(0,0,64,64);return new T.CanvasTexture(c)})();
  const shade=(w,l)=>{const m=new T.Mesh(new T.PlaneGeometry(w,l),new T.MeshBasicMaterial({map:blob,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));m.rotation.x=-PI/2;const g=new T.Group();g.rotation.order='YXZ';g.add(m);scene.add(g);return g};VN.shade=shade;VN.sh=shade(3.1,7);
  VN.tail=[-.86,.86].map(x=>glow([x,.8,2.95],1.1,0xff2010,.7,VN.g));for(const x of[-.74,.74])glow([x,.88,-2.85],1.5,0xffe6b0,.8,VN.g);
  // traffic
- const cc4=[[.42,.05,.03],[.05,.10,.22],[.55,.56,.55],[.03,.035,.04],[.12,.2,.16]],vm=mat({wl:-9,rust:.12,env:1.4}),cgs=cc4.map((c,i)=>geo(FLEET[i%2?'car2':'car1'],pal({accent:c})));
- VN.cars=Array.from({length:16},(_,i)=>{const g=new T.Group();g.rotation.order='YXZ';g.add(new T.Mesh(cgs[i%5],vm));for(const[x,z]of[[-.8,-1.35],[.8,-1.35],[-.8,1.32],[.8,1.32]]){const w=new T.Mesh(wg,vm);w.scale.set(.9,.88,.88);w.position.set(x,.34,z);g.add(w)}for(const x of[-.62,.62]){glow([x,.75,-2.2],1.5,0xffe6b0,.8,g);glow([x,.8,2.25],.9,0xff2010,.6,g)}scene.add(g);return{g,sh:shade(2.7,5.6),i}});
+ const cc4=[[.42,.05,.03],[.05,.10,.22],[.55,.56,.55],[.03,.035,.04],[.12,.2,.16]],wg2=geo(FLEET.wheel2,pal({})),vm=mat({wl:-9,rust:.12,env:1.6,veh:2}),cgs=cc4.map((c,i)=>['','_lo'].map(l=>geo(FLEET[(i%2?'car2':'car1')+l],pal({accent:c})))),wg3=geo(FLEET.wheel2_lo,pal({}));
+ VN.cars=Array.from({length:16},(_,i)=>{const g=new T.Group();g.rotation.order='YXZ';const hi=[model(cgs[i%5][0],vm)],lo=[model(cgs[i%5][1],vm)];for(const[x,z]of[[-.8,-1.35],[.8,-1.35],[-.8,1.32],[.8,1.32]]){for(const[q,L]of[[wg2,hi],[wg3,lo]]){const w=new T.Mesh(q,vm);w.scale.set(.9,.88,.88);w.position.set(x,.34,z);L.push(w)}}g.add(...hi,...lo);for(const x of[-.62,.62]){glow([x,.75,-2.2],1.5,0xffe6b0,.8,g);glow([x,.8,2.25],.9,0xff2010,.6,g)}scene.add(g);return{g,hi,lo,sh:shade(2.7,5.6),i}});
  // elk and snowmen
  {const g=VN.elk=new T.Group(),m=mat({wl:-9,rust:0,env:.6}),p=pal({});p[8]=[.035,.022,.016];p[2]=[.13,.105,.08];g.add(new T.Mesh(geo(FLEET.elk,p),m));const l=geo(FLEET.elkleg,p);VN.leg=[[-.2,1.45,-.6],[.2,1.45,-.6],[-.2,1.45,.65],[.2,1.45,.65]].map(q=>{const k=new T.Mesh(l,m);k.position.set(...q);g.add(k);return k});g.visible=false;scene.add(g);VN.elkS=shade(2,3.6)}
  {const g=geo(FLEET.snowman,pal({accent:[.7,.12,.02]})),m=mat({wl:-9,rust:0});VN.sn=Array.from({length:14},()=>{const o=new T.Mesh(g,m);scene.add(o);return{m:o,x:0,z:0,on:1}})}
@@ -844,7 +871,7 @@ function stepV(dt,t){const L=LV2[lv];S.bump-=dt;for(const o of FL)if(!o.off)sail
 function drawV(dt,t){KV.draw(dt);const f=S.f;VN.g.position.set(S.x,S.y,S.z);VN.g.rotation.order='YXZ';VN.g.rotation.set(S.pi,-S.h,-S.ro);VN.g.updateMatrixWorld(true);VN.w.forEach((w,i)=>{w.rotation.x-=S.v/.39*dt;if(i<2)w.rotation.y=-S.ru*.45});VN.cr.forEach((c,i)=>{c.visible=i<S.cN;const p=VN.slot[i];c.position.x=p[0]+clamp(-(S.vl||0)*.012,-.12,.12)*(S.sp>.3?1.6:1);c.rotation.y=S.sp*.2*sin(t*17+i)});
  for(const l of VN.tail)l.scale.setScalar(key.d&&S.on?2.6:1.2);VN.sh.position.set(S.x,max(-1,VN.ty)+.07,S.z);VN.sh.rotation.set(S.pi,-S.h,-S.ro);
  U.beamP.value.set(0,1.0,-2.6).applyMatrix4(VN.g.matrixWorld);U.beamD.value.set(0,-.07,-1).normalize().transformDirection(VN.g.matrixWorld);U.lampA.value.set(S.x,S.y+2,S.z);U.lampB.value.copy(U.lampA.value);
- for(const c of VN.cars){const v=!c.off&&hypot(c.x-S.x,c.z-S.z)<260;c.g.visible=c.sh.visible=v;if(!v)continue;const a=[sin(c.h),-cos(c.h)],p=Math.atan2(gv(c.x+a[0]*1.3,c.z+a[1]*1.3)-gv(c.x-a[0]*1.3,c.z-a[1]*1.3),2.6),q=Math.atan2(gv(c.x+a[1]*-.8,c.z+a[0]*.8)-gv(c.x+a[1]*.8,c.z-a[0]*.8),1.6);c.g.position.set(c.x,c.y,c.z);c.g.rotation.set(clamp(p,-.5,.5),-c.h,clamp(q,-.4,.4));c.sh.position.set(c.x,c.y+.06,c.z);c.sh.rotation.copy(c.g.rotation)}
+ for(const c of VN.cars){const v=!c.off&&hypot(c.x-S.x,c.z-S.z)<260;c.g.visible=c.sh.visible=v;if(!v)continue;{const n=hypot(c.x-cam.position.x,c.z-cam.position.z)<34;for(const o of c.hi)o.visible=n;for(const o of c.lo)o.visible=!n}const a=[sin(c.h),-cos(c.h)],p=Math.atan2(gv(c.x+a[0]*1.3,c.z+a[1]*1.3)-gv(c.x-a[0]*1.3,c.z-a[1]*1.3),2.6),q=Math.atan2(gv(c.x+a[1]*-.8,c.z+a[0]*.8)-gv(c.x+a[1]*.8,c.z-a[0]*.8),1.6);c.g.position.set(c.x,c.y,c.z);c.g.rotation.set(clamp(p,-.5,.5),-c.h,clamp(q,-.4,.4));c.sh.position.set(c.x,c.y+.06,c.z);c.sh.rotation.copy(c.g.rotation)}
  for(const o of VN.fly)if(o.on){o.m.position.set(o.x,o.y+.03,o.z);o.m.rotation.set(o.vy?o.a*.6:0,o.a,0)}
  {const e=VN.ek;VN.elk.visible=VN.elkS.visible=!!e;if(e){const y=max(gv(e.x,e.z),0);VN.elk.position.set(e.x,y+.04*abs(sin(e.t*7)),e.z);VN.elk.rotation.y=-e.h;VN.elkS.position.set(e.x,y+.06,e.z);VN.elkS.rotation.y=-e.h;VN.leg.forEach((l,i)=>l.rotation.x=sin(e.t*(e.v>5?12:7)+(i==0||i==3?0:PI))*.45)}}
  // arrows along the best route
@@ -869,7 +896,7 @@ FE=(()=>{const CAP=8,goal=n=>n%2?POTS[8]:POTS[9],SPD={steady:16,storm:19,savage:
  // her berth: open water beside each quay, off the line between them
  const berth=(q,o)=>{const a0=atan2(o[0]-q[0],-(o[1]-q[1]));let b=q,m=-1e9;for(let a=-1.8;a<=1.81;a+=.1){if(abs(a)<.8)continue;const x=q[0]+sin(a0+a)*46,z=q[1]-cos(a0+a)*46,s=min(-land(x,z),46)-abs(abs(a)-1.3)*8;if(s>m){m=s;b=[x,z]}}return b},BE=[berth(POTS[9],POTS[8]),berth(POTS[8],POTS[9])];
  const R={g:new T.Group(),L:11.5,B:3.3,ready:0};
- function init(){if(R.ready)return;R.ready=1;const o={...V.ferry.o,hull:[.02,.035,.12],accent:[.6,.36,.03],trim:[.5,.5,.46]},m=new T.Mesh(geo(FLEET.ferry,pal(o)),mat({env:1.2,...o}));R.g.rotation.order='YXZ';m.scale.setScalar(.52);R.g.add(m);for(const x of[-2,2])glow([x,5,-5],3.4,0xffcf70,.9,R.g);R.blue=glow([0,11.5,-7],13,0x3a78ff,1,pf);scene.add(R.g)}
+ function init(){if(R.ready)return;R.ready=1;const o={...V.ferry.o,hull:[.02,.035,.12],accent:[.6,.36,.03],trim:[.5,.5,.46]},m=model(geo(FLEET.ferry,pal(o)),mat({env:1.3,veh:1,...o}));m.add(new T.Mesh(geo(FLEET.solveigname,pal(o)),m.material));R.g.rotation.order='YXZ';m.scale.setScalar(.52);R.g.add(m);for(const x of[-2,2])glow([x,5,-5],3.4,0xffcf70,.9,R.g);R.blue=glow([0,11.5,-7],13,0x3a78ff,1,pf);scene.add(R.g)}
  const later=(s,d,bad)=>S.q.push([s,d,bad]);
  function rival(dt,t){R.cd-=dt;const wait=R.leg>S.cr,g=BE[R.leg%2],q=goal(R.leg),dq=hypot(R.x-q[0],R.z-q[1]),dg=hypot(R.x-g[0],R.z-g[1]);
   if((R.th-=dt)<0){R.th=.3;HL.nav(R,g)}const e=HL.wr(R.go-R.h),sp=wait?0:(SPD[lv]+.4*S.cr)*(R.leg<S.cr?1.15:1)*(1-.35*min(1,abs(e)))*clamp(dg/70,.4,1);
@@ -906,7 +933,7 @@ FE=(()=>{const CAP=8,goal=n=>n%2?POTS[8]:POTS[9],SPD={steady:16,storm:19,savage:
 
 /* ================= Kåre's van: he races you to the orders ================= */
 KV=(()=>{const R={on:0,race:0,n:3},PACE={steady:1.85,storm:1.6,savage:1.55};let g,sh,w,cr;
- function init(){g=new T.Group();g.rotation.order='YXZ';const m=mat({wl:-9,rust:.3,env:1.5});g.add(new T.Mesh(geo(FLEET.truck,pal({accent:[.012,.012,.016],trim:[.5,.02,.015]})),m));w=VN.w.map(o=>{const c=o.clone();g.add(c);return c});cr=VN.cr.slice(0,3).map((o,i)=>{const c=o.clone();c.position.set(...VN.slot[i]);g.add(c);return c});
+ function init(){g=new T.Group();g.rotation.order='YXZ';const m=mat({wl:-9,rust:.3,env:1.6,veh:2});g.add(model(geo(FLEET.truck,pal({accent:[.012,.012,.016],trim:[.5,.02,.015]})),m));w=VN.w.map(o=>{const c=o.clone();g.add(c);return c});cr=VN.cr.slice(0,3).map((o,i)=>{const c=o.clone();c.position.set(...VN.slot[i]);g.add(c);return c});
   const c=document.createElement('canvas');c.width=512;c.height=96;const x=c.getContext('2d');x.fillStyle='#ff5040';x.font="800 74px 'Saira Condensed',Arial,sans-serif";x.textAlign='center';x.fillText('KÅRE FISK',256,74);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;for(const s of[1,-1]){const p=new T.Mesh(new T.PlaneGeometry(2.1,.4),new T.MeshBasicMaterial({map:t,transparent:true}));p.position.set(s*1.052,1.1,1.5);p.rotation.y=s*PI/2;g.add(p)}
   for(const a of[-.86,.86])glow([a,.8,2.95],1.1,0xff2010,.8,g);for(const a of[-.74,.74])glow([a,.88,-2.85],1.6,0xffd0a0,.9,g);scene.add(g);sh=VN.shade(3.1,7);VN.objs.push(g,sh)}
  const nxt=k=>{let b=k;for(const[j]of VN.n[k].e)if(VN.rd[j]<VN.rd[b])b=j;return b},len=(a,b)=>hypot(VN.n[a].x-VN.n[b].x,VN.n[a].z-VN.n[b].z)||.01,dir=(a,b)=>atan2(VN.n[b].x-VN.n[a].x,-(VN.n[b].z-VN.n[a].z));
