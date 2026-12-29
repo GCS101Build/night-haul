@@ -136,3 +136,22 @@ def crate():
     for x,y,r,s in((-.17,.03,.12,1),(-.02,-.05,-.1,-1),(.14,.04,.2,1)): fishy(T_((x,y,.315))@Rz(r+(math.pi if s<0 else 0)),.62)
 def fishy(m,L):
     P=[(-.5,.002,.004),(-.46,.03,.075),(-.40,.045,.10),(-.22,.062,.135),(.0,.066,.14),(.2,.045,.10),(.34,.022,.055),(.42,.014,.05),(.5,.005,.11)];n=nn(10,6);vs=[m@V((math.sin(a)*h*.5*L*1.2,-y*L,math.cos(a)*w*L*.75)) for y,w,h in P for a in[i/n*6.28319 for i in range(n)]];add(vs,[[i*n+k,i*n+(k+1)%n,(i+1)*n+(k+1)%n,(i+1)*n+k] for i in range(len(P)-1) for k in range(n)],FISH);ball(m@V((.0,.42*L,.034*L)),.012,ROPE,(1,1,.5),6)
+def lamp():
+    """street lamp: galvanised pole with a bent arm (forward is +y), old-style head with a ribbed lens, winter on top of it"""
+    box((0,0,.02),(.34,.34,.04),METAL,.008);[tube((x,y,.03),(x,y,.09),.018,GREY,6) for x in(-.13,.13) for y in(-.13,.13)]
+    lathe([(.115,.03),(.112,.10),(.095,.16),(.093,1.25),(.082,1.32),(.055,5.55)],METAL,n=14)
+    box((0,-.093,.78),(.11,.016,.42),GREY,.006);tube((.03,-.10,.93),(.03,-.112,.93),.012,PLAST,6);lathe([(.0835,2.30),(.088,2.31),(.088,2.44),(.0825,2.45)],TRIMW,n=14);[box((x,-.0865,2.375),(.014,.006,.07),ROPE,0) for x in(-.03,0,.03)]
+    P=[(0,0,5.5),(0,.02,5.85),(0,.12,6.12),(0,.34,6.32),(0,.72,6.42),(0,1.62,6.47)];pipe([tuple(cr(P,i/12*5)) for i in range(13)],.042,METAL,9);torus((0,0,5.54),.055,.014,METAL,None,14,5)
+    n0=mark();lathe([(.001,-.50),(.055,-.48),(.10,-.36),(.165,-.12),(.185,.10),(.15,.36),(.05,.46),(.001,.47)],GREY,FY_,16);f=parts[n0];parts[n0]=([V((p.x,p.y,p.z*(.62 if p.z>0 else .25))) for p in f[0]],f[1],f[2])
+    lathe([(.15,.0),(.155,-.03),(.135,-.075),(.08,-.105),(.001,-.115)],LAMP,T_((0,.02,-.02))@M.Diagonal((1,1.9,1,1)),16);torus((0,.02,-.02),.16,.012,PLAST,M.Diagonal((1,1.9,1,1)),20,5)
+    move(n0,T_((0,2.02,6.46))@Rx(.06))
+    # snow lying on the head and arm, a few icicles, a drift round the foot
+    n=nn(9,5)
+    def cap(y0,y1,w,z,h):
+        vs=[(w*(2*i/n-1)*(1-.5*abs(2*j/n-1)**3),y0+(y1-y0)*j/n,z(y0+(y1-y0)*j/n)+(h*(1-(2*i/n-1)**2)**.6*(1-abs(2*j/n-1)**4)*(1+.35*noise.noise(V((i*.5,j*.8,y0))))-.004)) for i in range(n+1) for j in range(n+1)];add(vs,[[i*(n+1)+j,(i+1)*(n+1)+j,(i+1)*(n+1)+j+1,i*(n+1)+j+1] for i in range(n) for j in range(n)],SNOW)
+    cap(1.62,2.44,.15,lambda y:6.52,.10);cap(.30,1.60,.045,lambda y:6.36+.09*min(1,(y-.3)/.7),.06)
+    for y,h in((1.70,.16),(1.78,.09),(2.36,.12),(.9,.10),(1.15,.17),(1.32,.07)): tube((.02,y,6.42),(.02,y,6.42-h),.012,35,4,.002)
+    vs=[];m=nn(14,7)
+    for r,z in((.10,.30),(.28,.20),(.52,.09),(.85,-.08)): vs+=[(math.cos(a)*r*(1+.22*noise.noise(V((math.cos(a),math.sin(a),r*3)))),math.sin(a)*r*(1+.22*noise.noise(V((math.sin(a),math.cos(a),r*2)))),z+.05*noise.noise(V((math.cos(a)*2,math.sin(a)*2,7)))) for a in[i/m*6.28319 for i in range(m)]]
+    add(vs,[[k*m+i,k*m+(i+1)%m,(k+1)*m+(i+1)%m,(k+1)*m+i][::-1] for k in range(3) for i in range(m)],SNOW)
+FY_=Rx(-math.pi/2)

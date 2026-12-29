@@ -182,7 +182,7 @@ const pal=o=>[o.hull||[.03,.075,.085],[.6,.6,.56],[.17,.125,.085],[.075,.085,.09
  [.78,.79,.8],[.02,.03,.03],[.022,.022,.023],[.026,.027,.029],o.oil||[.80,.33,.02],[.36,.40,.43],[.42,.012,.01],[.52,.54,.55],[.05,.055,.065],[.75,.24,.02],[.022,.035,.07],[.62,.46,.30],[.75,.75,.72],o.deck||[.06,.15,.10],o.hull||[.03,.075,.085],[.04,.043,.048],[.34,.44,.52]];
 function mat(o={}){const m=new T.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:.0,side:T.DoubleSide,fog:false,envMapIntensity:o.env??1.5});
  const mu={wl:{value:o.wl??.12},lp:{value:new V3(...(o.lamp||[0,0,0]))},ls:{value:o.ls||0},rust:{value:o.rust??1},scl:{value:o.tex||1},dmg:o.dmg||{value:0},veh:{value:o.veh||0}};
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,{fg:U.fg,dy:U.dy,gd:U.gd,cl:U.cl,flash:U.flash,t:U.t,bd:U.bd,tl:U.tl},mu);
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,{fg:U.fg,dy:U.dy,gd:U.gd,cl:U.cl,flash:U.flash,t:U.t,bd:U.bd,tl:U.tl,van:U.van,li:U.li,lc:U.lc},mu);
   s.vertexShader=`attribute vec2 am;varying vec2 vm;varying vec3 op,on,wv,vic,ov;varying float vs;
 #ifdef USE_INSTANCING
 attribute vec4 ic;
@@ -193,7 +193,7 @@ vm=am;op=position;on=normal;mat4 imx=mat4(1.);vic=vec3(.6);vs=0.;
 imx=instanceMatrix;vic=ic.rgb;vs=ic.a;
 #endif
 wv=(modelMatrix*imx*vec4(position,1.)).xyz-cameraPosition;ov=transpose(mat3(modelMatrix*imx))*wv;`);
-  s.fragmentShader=`varying vec2 vm;varying vec3 op,on,wv,vic,ov;varying float vs;uniform vec3 lp;uniform float wl,ls,rust,scl,dmg,veh;float wet,bmp,wear,mud;
+  s.fragmentShader=`varying vec2 vm;varying vec3 op,on,wv,vic,ov;varying float vs;uniform vec3 lp;uniform float wl,ls,rust,scl,dmg,veh,van;uniform vec4 li[12];uniform vec3 lc[12];float wet,bmp,wear,mud;
 ${GSKY}
 vec4 tri(float s){s*=scl;vec3 w=abs(on);w/=w.x+w.y+w.z;return texture2D(cl,op.zy*s+vs)*w.x+texture2D(cl,op.xz*s+vs)*w.y+texture2D(cl,op.xy*s+vs)*w.z;}
 float hs(vec2 p){return fract(sin(dot(p,vec2(12.989,78.233)))*43758.545);}
@@ -260,6 +260,8 @@ vec3 room(float vq,float far_){bool sx=abs(on.x)>.5;vec3 D=normalize(ov);float w
     float gr=vs>0.?.55+.5*n1:.35+.9*smoothstep(-.4,.5,fract(op.y*.9+.1)-.3+n2*.3);totalEmissiveRadiance=mix(vec3(1.,.5,.17),vec3(1.,.74,.42),n1)*gr*(vs>0.?1.5:1.35)*on_+vec3(.012,.016,.02)*(1.-on_);}
    if(id==6.)totalEmissiveRadiance=vec3(1.,.8,.52)*10.;if(id==30.)totalEmissiveRadiance=diffuseColor.rgb*vec3(1.5,1.12,.72)*(.35+.65*a);if(id==27.&&veh>0.&&veh<1.5)totalEmissiveRadiance=diffuseColor.rgb*vec3(1.2,.8,.5);if(id==25.||id==28.)totalEmissiveRadiance=diffuseColor.rgb*.35;`)
   .replace('#include <opaque_fragment>',`outgoingLight+=diffuseColor.rgb*flash*vec3(.8,.92,1.2)*(.35+1.5*max(0.,dot(inverseTransformDirection(normal,viewMatrix),bd)))*a;
+   if(van>.5&&wd<130.){vec3 P=wv+cameraPosition,Nw=inverseTransformDirection(normal,viewMatrix),Vw=-wv/wd;float gs=roughnessFactor<.45?1.-roughnessFactor*2.:0.;
+    for(int i=0;i<5;i++){vec3 L=li[i].xyz-P;float d2=dot(L,L);L*=inversesqrt(d2);if(li[i].w<=0.||L.y<.2||d2>600.)continue;float e=li[i].w*pow(L.y,2.2)*78./(9.+d2);outgoingLight+=lc[i]*e*(diffuseColor.rgb*(.12+.88*max(0.,dot(Nw,L)))*a*.9+gs*.20*pow(max(0.,dot(Nw,normalize(L+Vw))),70.));}}
    if(ls>0.){vec3 L=lp-op;float d2=dot(L,L);outgoingLight+=diffuseColor.rgb*vec3(1.,.7,.4)*ls*max(0.,dot(normalize(on),L*inversesqrt(d2))*.8+.2)/(1.+d2)*a;}
    #ifdef VLIT
    {vec2 q=(wv.xz+cameraPosition.xz-vec2(${X0.toFixed(1)},${Z0.toFixed(1)}))/4096.;outgoingLight+=diffuseColor.rgb*vec3(1.,.62,.28)*(vs<0.?.75*exp(-max(op.y-1.,0.)*.035):.55*exp(-max(op.y-1.,0.)*.28))*(.6+.4*n2);}
